@@ -1,0 +1,114 @@
+:root {
+    --brand: #4f46e5;
+    --brand-dark: #4338ca;
+    --brand-gradient: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+}
+
+html {
+    font-size: 15px;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Navbar */
+.shop-navbar {
+    background: var(--brand-gradient);
+}
+
+.shop-navbar .navbar-brand {
+    font-size: 1.5rem;
+    letter-spacing: .3px;
+}
+
+/* Hero */
+.hero {
+    background: var(--brand-gradient);
+    color: #fff;
+    border-radius: 1rem;
+    padding: 4rem 2rem;
+}
+
+.hero h1 {
+    font-weight: 800;
+}
+
+/* Buttons */
+.btn-brand {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+.btn-brand:hover {
+    background: var(--brand-dark);
+    border-color: var(--brand-dark);
+    color: #fff;
+}
+
+/* Product cards */
+.product-card {
+    border: none;
+    border-radius: .9rem;
+    overflow: hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+    box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .06);
+    height: 100%;
+}
+
+.product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 .8rem 1.5rem rgba(79, 70, 229, .18);
+}
+
+.product-card .product-img {
+    height: 220px;
+    object-fit: cover;
+    width: 100%;
+    background: #eef0f5;
+}
+
+.product-price {
+    color: var(--brand);
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.category-pill {
+    border-radius: 2rem;
+}
+
+/* Category cards on home */
+.category-card {
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .06);
+    transition: transform .2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+}
+
+.category-card i {
+    font-size: 2.4rem;
+    color: var(--brand);
+}
+
+/* Cart / summary */
+.summary-card {
+    border-radius: .9rem;
+    box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .06);
+}
+
+.cart-thumb {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: .5rem;
+}
+
+.footer a {
+    color: #fff;
+}
