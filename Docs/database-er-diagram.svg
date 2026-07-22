@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .box { fill:#ffffff; stroke:#b0bec5; stroke-width:1.5; }
+      .hdr { fill:#1f5c6b; }
+      .hdrText { fill:#ffffff; font-size:16px; font-weight:700; }
+      .col { fill:#263238; font-size:13px; }
+      .colKey { fill:#263238; font-size:13px; font-weight:700; }
+      .type { fill:#78909c; font-size:12px; }
+      .pk { fill:#c8961a; font-size:12px; font-weight:700; }
+      .fk { fill:#2980b9; font-size:12px; font-weight:700; }
+      .uq { fill:#8e44ad; font-size:12px; font-weight:700; }
+      .rowsep { stroke:#eceff1; stroke-width:1; }
+      .rel { stroke:#546e7a; stroke-width:2; fill:none; }
+      .card { fill:#37474f; font-size:14px; font-weight:700; }
+      .relLbl { fill:#546e7a; font-size:11px; }
+      .title { fill:#1f5c6b; font-size:22px; font-weight:700; }
+      .legend { fill:#455a64; font-size:12px; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#546e7a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="820" fill="#f5f8fa"/>
+  <text x="620" y="30" text-anchor="middle" class="title">ECommerce Web - Database ER Diagram</text>
+
+  <!-- Relationship lines (behind boxes) -->
+  <!-- Categories(1) to Products(many) -->
+  <polyline class="rel" marker-end="url(#arrow)" points="210,158 210,196 230,196 230,228"/>
+  <text x="196" y="176" class="card">1</text>
+  <text x="236" y="222" class="card">&#8734;</text>
+  <text x="250" y="200" class="relLbl">Products.CategoryId -&gt; Categories.Id (Restrict)</text>
+
+  <!-- Products(1) to OrderItems(many): Products.Id to OrderItems.ProductId -->
+  <polyline class="rel" marker-end="url(#arrow)" points="400,281 435,281 435,663 468,663"/>
+  <text x="410" y="272" class="card">1</text>
+  <text x="446" y="657" class="card">&#8734;</text>
+  <text x="300" y="530" class="relLbl">Products.Id -&gt; OrderItems.ProductId (Cascade)</text>
+
+  <!-- Orders(1) to OrderItems(many): Orders.Id to OrderItems.OrderId -->
+  <polyline class="rel" marker-end="url(#arrow)" points="1030,364 1030,637 802,637"/>
+  <text x="1036" y="384" class="card">1</text>
+  <text x="812" y="628" class="card">&#8734;</text>
+  <text x="838" y="620" class="relLbl">Orders.Id -&gt; OrderItems.OrderId (Cascade)</text>
+
+  <!-- CATEGORIES -->
+  <g transform="translate(60,40)">
+    <rect class="box" width="300" height="118" rx="8"/>
+    <rect class="hdr" x="1.5" y="1.5" width="297" height="34" rx="7"/>
+    <text x="14" y="24" class="hdrText">CATEGORIES</text>
+    <line class="rowsep" x1="1.5" y1="62" x2="298.5" y2="62"/>
+    <line class="rowsep" x1="1.5" y1="88" x2="298.5" y2="88"/>
+    <text x="14" y="54" class="colKey">Id</text><text x="286" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+    <text x="14" y="80" class="col">Name</text><text x="286" y="80" text-anchor="end" class="type">string(100)</text>
+    <text x="14" y="106" class="col">Description</text><text x="286" y="106" text-anchor="end" class="type">string(500) null</text>
+  </g>
+
+  <!-- PRODUCTS -->
+  <g transform="translate(60,228)">
+    <rect class="box" width="340" height="274" rx="8"/>
+    <rect class="hdr" x="1.5" y="1.5" width="337" height="34" rx="7"/>
+    <text x="14" y="24" class="hdrText">PRODUCTS</text>
+    <text x="14" y="54" class="colKey">Id</text><text x="326" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+    <text x="14" y="80" class="col">Name</text><text x="326" y="80" text-anchor="end" class="type">string(150)</text>
+    <text x="14" y="106" class="col">Description</text><text x="326" y="106" text-anchor="end" class="type">string(2000) null</text>
+    <text x="14" y="132" class="col">Price</text><text x="326" y="132" text-anchor="end" class="type">decimal(18,2)</text>
+    <text x="14" y="158" class="col">Stock</text><text x="326" y="158" text-anchor="end" class="type">int</text>
+    <text x="14" y="184" class="col">ImageUrl</text><text x="326" y="184" text-anchor="end" class="type">string(300) null</text>
+    <text x="14" y="210" class="col">IsFeatured</text><text x="326" y="210" text-anchor="end" class="type">bool</text>
+    <text x="14" y="236" class="col">CreatedAt</text><text x="326" y="236" text-anchor="end" class="type">datetime</text>
+    <text x="14" y="262" class="colKey">CategoryId</text><text x="326" y="262" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="fk">FK</tspan></text>
+  </g>
+
+  <!-- ORDERS -->
+  <g transform="translate(860,40)">
+    <rect class="box" width="340" height="326" rx="8"/>
+    <rect class="hdr" x="1.5" y="1.5" width="337" height="34" rx="7"/>
+    <text x="14" y="24" class="hdrText">ORDERS</text>
+    <text x="14" y="54" class="colKey">Id</text><text x="326" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+    <text x="14" y="80" class="colKey">OrderNumber</text><text x="326" y="80" text-anchor="end"><tspan class="type">string(30) &#183; </tspan><tspan class="uq">UQ</tspan></text>
+    <text x="14" y="106" class="col">CustomerName</text><text x="326" y="106" text-anchor="end" class="type">string(120)</text>
+    <text x="14" y="132" class="col">Email</text><text x="326" y="132" text-anchor="end" class="type">string(150)</text>
+    <text x="14" y="158" class="col">Phone</text><text x="326" y="158" text-anchor="end" class="type">string(30)</text>
+    <text x="14" y="184" class="col">ShippingAddress</text><text x="326" y="184" text-anchor="end" class="type">string(250)</text>
+    <text x="14" y="210" class="col">City</text><text x="326" y="210" text-anchor="end" class="type">string(80) null</text>
+    <text x="14" y="236" class="col">TotalAmount</text><text x="326" y="236" text-anchor="end" class="type">decimal(18,2)</text>
+    <text x="14" y="262" class="col">PaymentMethod</text><text x="326" y="262" text-anchor="end" class="type">enum (0,1)</text>
+    <text x="14" y="288" class="col">Status</text><text x="326" y="288" text-anchor="end" class="type">enum (0-5)</text>
+    <text x="14" y="314" class="col">CreatedAt</text><text x="326" y="314" text-anchor="end" class="type">datetime</text>
+  </g>
+
+  <!-- ORDER_ITEMS -->
+  <g transform="translate(470,560)">
+    <rect class="box" width="332" height="196" rx="8"/>
+    <rect class="hdr" x="1.5" y="1.5" width="329" height="34" rx="7"/>
+    <text x="14" y="24" class="hdrText">ORDER_ITEMS</text>
+    <text x="14" y="54" class="colKey">Id</text><text x="318" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+    <text x="14" y="80" class="colKey">OrderId</text><text x="318" y="80" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="fk">FK</tspan></text>
+    <text x="14" y="106" class="colKey">ProductId</text><text x="318" y="106" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="fk">FK</tspan></text>
+    <text x="14" y="132" class="col">ProductName</text><text x="318" y="132" text-anchor="end" class="type">string(150)</text>
+    <text x="14" y="158" class="col">UnitPrice</text><text x="318" y="158" text-anchor="end" class="type">decimal(18,2)</text>
+    <text x="14" y="184" class="col">Quantity</text><text x="318" y="184" text-anchor="end" class="type">int</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(60,700)">
+    <rect x="0" y="0" width="360" height="96" rx="8" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>
+    <text x="14" y="24" class="legend" font-weight="700">Legend</text>
+    <text x="14" y="46" class="pk">PK</text><text x="44" y="46" class="legend">= Primary Key</text>
+    <text x="150" y="46" class="fk">FK</text><text x="180" y="46" class="legend">= Foreign Key</text>
+    <text x="280" y="46" class="uq">UQ</text><text x="312" y="46" class="legend">= Unique</text>
+    <text x="14" y="70" class="card">1</text><text x="30" y="70" class="legend">= one side</text>
+    <text x="150" y="70" class="card">&#8734;</text><text x="176" y="70" class="legend">= many side</text>
+    <text x="14" y="88" class="legend">Arrow points from child (FK) toward parent (PK).</text>
+  </g>
+</svg>
