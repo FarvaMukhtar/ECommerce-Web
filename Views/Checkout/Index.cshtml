@@ -1,0 +1,98 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-4"><i class="bi bi-credit-card me-2"></i>Checkout</h3>
+
+    <form asp-controller="Checkout" asp-action="PlaceOrder" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row g-4">
+            <!-- Shipping / payment details -->
+            <div class="col-lg-7">
+                <div class="summary-card bg-white p-4 mb-4">
+                    <h5 class="mb-3">Shipping Details</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CustomerName" class="form-label"></label>
+                            <input asp-for="CustomerName" class="form-control" placeholder="e.g. Farva Mukhtar" />
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" placeholder="03xx-xxxxxxx" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label"></label>
+                            <input asp-for="City" class="form-control" placeholder="e.g. Lahore" />
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="ShippingAddress" class="form-label"></label>
+                            <textarea asp-for="ShippingAddress" class="form-control" rows="3" placeholder="House #, Street, Area"></textarea>
+                            <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-card bg-white p-4">
+                    <h5 class="mb-3">Payment Method</h5>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="CashOnDelivery" id="cod" checked />
+                        <label class="form-check-label" for="cod">
+                            <i class="bi bi-truck me-1"></i>Cash on Delivery
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Card" id="card" />
+                        <label class="form-check-label" for="card">
+                            <i class="bi bi-credit-card-2-front me-1"></i>Card (Demo — no real charge)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order summary -->
+            <div class="col-lg-5">
+                <div class="summary-card bg-white p-4">
+                    <h5 class="mb-3">Order Summary</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var item in Model.Cart.Items)
+                        {
+                            <li class="list-group-item d-flex justify-content-between px-0">
+                                <span>@item.Name <span class="text-muted">x@item.Quantity</span></span>
+                                <span>Rs @item.LineTotal.ToString("N0")</span>
+                            </li>
+                        }
+                    </ul>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Subtotal</span><span>Rs @Model.Cart.Subtotal.ToString("N0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Shipping</span><span>Rs @Model.Cart.ShippingFee.ToString("N0")</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total</span><span class="product-price">Rs @Model.Cart.Total.ToString("N0")</span>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100 mt-3">
+                        <i class="bi bi-bag-check me-1"></i>Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
