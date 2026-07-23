@@ -12,7 +12,7 @@
     <div class="card-header bg-white fw-bold"><i class="bi bi-pencil-square me-1"></i>Edit @Model.Name</div>
     <div class="card-body">
         <form asp-action="Edit" method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="CreatedAt" />
 
@@ -108,12 +108,12 @@
 
                     <label for="mediaFiles" class="form-label">Add More Images &amp; Videos</label>
                     <input type="file" id="mediaFiles" name="mediaFiles" class="form-control"
-                           accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.ogv,.mov,image/*,video/*"
+                           accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,.mp4,.webm,.ogv,.mov,image/*,video/*"
                            multiple />
-                    <span class="text-danger small field-validation-valid"
-                          data-valmsg-for="mediaFiles" data-valmsg-replace="true"></span>
+                    @Html.ValidationMessage("mediaFiles", new { @class = "text-danger small d-block" })
                     <div class="form-text">
-                        Select any number of files. Images: max 5 MB each. Videos: max 100 MB each.
+                        Select any number of files. Images: JPG, JPEG, JFIF, PNG, GIF, WEBP (max 5 MB each).
+                        Videos: MP4, WEBM, OGV, MOV (max 100 MB each).
                         Checked media above will be removed when you save.
                     </div>
                     <div id="mediaPreviews" class="row g-2 mt-1"></div>

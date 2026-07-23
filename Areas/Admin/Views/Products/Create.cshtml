@@ -12,7 +12,7 @@
     <div class="card-header bg-white fw-bold"><i class="bi bi-box-seam me-1"></i>Product details</div>
     <div class="card-body">
         <form asp-action="Create" method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
 
             <div class="row g-3">
                 <div class="col-md-8">
@@ -57,12 +57,11 @@
                 <div class="col-12">
                     <label for="mediaFiles" class="form-label">Product Images &amp; Videos</label>
                     <input type="file" id="mediaFiles" name="mediaFiles" class="form-control"
-                           accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.ogv,.mov,image/*,video/*"
+                           accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,.mp4,.webm,.ogv,.mov,image/*,video/*"
                            multiple />
-                    <span class="text-danger small field-validation-valid"
-                          data-valmsg-for="mediaFiles" data-valmsg-replace="true"></span>
+                    @Html.ValidationMessage("mediaFiles", new { @class = "text-danger small d-block" })
                     <div class="form-text">
-                        Select as many files as needed. Images: JPG, PNG, GIF, WEBP (max 5 MB each).
+                        Select as many files as needed. Images: JPG, JPEG, JFIF, PNG, GIF, WEBP (max 5 MB each).
                         Videos: MP4, WEBM, OGV, MOV (max 100 MB each).
                     </div>
                     <div id="mediaPreviews" class="row g-2 mt-1"></div>

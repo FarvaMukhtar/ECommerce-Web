@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using ECommerce_Web.Areas.Admin.Models;
+using ECommerce_Web.Security;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce_Web.Areas.Admin.Controllers
@@ -18,10 +18,10 @@ namespace ECommerce_Web.Areas.Admin.Controllers
 
         // GET: /Admin/Account/Login
         [HttpGet]
-        public IActionResult Login(string? returnUrl = null)
+        public async Task<IActionResult> Login(string? returnUrl = null)
         {
-            // Already signed in? go to dashboard.
-            if (User.Identity?.IsAuthenticated == true)
+            var adminSession = await HttpContext.AuthenticateAsync(AuthSchemes.Admin);
+            if (adminSession.Succeeded)
                 return RedirectToAction("Index", "Dashboard");
 
             return View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -46,9 +46,9 @@ namespace ECommerce_Web.Areas.Admin.Controllers
                     new(ClaimTypes.Role, "Admin")
                 };
 
-                var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var identity = new ClaimsIdentity(claims, AuthSchemes.Admin);
                 await HttpContext.SignInAsync(
-                    CookieAuthenticationDefaults.AuthenticationScheme,
+                    AuthSchemes.Admin,
                     new ClaimsPrincipal(identity),
                     new AuthenticationProperties
                     {
@@ -72,7 +72,7 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignOutAsync(AuthSchemes.Admin);
             return RedirectToAction("Login");
         }
 

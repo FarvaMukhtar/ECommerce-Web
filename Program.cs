@@ -1,7 +1,9 @@
 using ECommerce_Web.Data;
+using ECommerce_Web.Models.Entities;
+using ECommerce_Web.Security;
 using ECommerce_Web.Services;
 using ECommerce_Web.Services.Interfaces;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,9 +35,26 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Admin authentication (cookie session — auto logout after 1 hour idle)
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
+// Customer and admin use separate cookies so their sessions never overlap.
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = AuthSchemes.Customer;
+        options.DefaultChallengeScheme = AuthSchemes.Customer;
+        options.DefaultSignInScheme = AuthSchemes.Customer;
+    })
+    .AddCookie(AuthSchemes.Customer, options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/Login";
+        options.ExpireTimeSpan = TimeSpan.FromDays(30);
+        options.SlidingExpiration = true;
+        options.Cookie.Name = "ShopEase.Customer";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    })
+    .AddCookie(AuthSchemes.Admin, options =>
     {
         options.LoginPath = "/Admin/Account/Login";
         options.LogoutPath = "/Admin/Account/Logout";
@@ -45,7 +64,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "ShopEase.Admin";
         options.Cookie.HttpOnly = true;
         options.Cookie.IsEssential = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     });
+
+builder.Services.AddScoped<IPasswordHasher<CustomerAccount>, PasswordHasher<CustomerAccount>>();
 
 // Application services
 builder.Services.AddScoped<IProductService, ProductService>();

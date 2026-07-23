@@ -1,6 +1,10 @@
 ﻿@inject ECommerce_Web.Services.Interfaces.ICartService CartService
 @{
     var cartCount = CartService.GetItemCount();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var showAccountPrompt =
+        User.Identity?.IsAuthenticated != true &&
+        !string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -21,6 +25,60 @@
                 </a>
 
                 <div class="d-flex align-items-center gap-2 order-lg-last ms-auto ms-lg-0">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i>
+                                <span class="d-none d-sm-inline ms-1">@User.Identity.Name</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="Index">
+                                        <i class="bi bi-person me-2"></i>My account
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button class="dropdown-item text-danger" type="submit">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person"></i>
+                                <span class="d-none d-sm-inline ms-1">Login</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end account-dropdown">
+                                <li class="px-3 pt-2 pb-1">
+                                    <strong>Customer account</strong>
+                                    <div class="small text-muted">Sign in or join ShopEase</div>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li class="px-3 pb-2">
+                                    <a class="btn btn-brand w-100" asp-controller="Account" asp-action="Login">
+                                        Sign in
+                                    </a>
+                                </li>
+                                <li class="px-3 pb-2">
+                                    <a class="btn btn-outline-primary w-100" asp-controller="Account" asp-action="Register">
+                                        Create account
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+
                     <a class="btn btn-outline-light btn-sm position-relative cart-nav-btn"
                        asp-controller="Cart" asp-action="Index" aria-label="Cart">
                         <i class="bi bi-cart3"></i>
@@ -82,9 +140,75 @@
         </div>
     </footer>
 
+    @if (showAccountPrompt)
+    {
+        <div class="modal fade account-prompt-modal" id="accountPromptModal" tabindex="-1"
+             aria-labelledby="accountPromptTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <button type="button" class="btn-close account-prompt-close"
+                            data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="modal-body text-center p-4 p-md-5">
+                        <div class="account-prompt-icon mb-3">
+                            <i class="bi bi-bag-heart-fill"></i>
+                        </div>
+                        <h2 class="h4 mb-3" id="accountPromptTitle">
+                            Be the first to discover our latest products
+                        </h2>
+                        <p class="text-muted mb-4">
+                            Create a ShopEase account for a faster shopping experience,
+                            exclusive updates and easy access whenever you return.
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a class="btn btn-brand btn-lg" asp-controller="Account" asp-action="Register">
+                                Create account
+                            </a>
+                            <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="Login">
+                                Already have an account? Sign in
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (showAccountPrompt)
+    {
+        <script>
+            (function () {
+                const firstVisitKey = 'shopEase.firstVisitAt.v1';
+                const promptShownKey = 'shopEase.accountPromptShown.v1';
+                const twoMinutes = 2 * 60 * 1000;
+
+                try {
+                    if (localStorage.getItem(promptShownKey) === 'true') return;
+
+                    let firstVisitAt = Number(localStorage.getItem(firstVisitKey));
+                    if (!firstVisitAt) {
+                        firstVisitAt = Date.now();
+                        localStorage.setItem(firstVisitKey, String(firstVisitAt));
+                    }
+
+                    const elapsed = Date.now() - firstVisitAt;
+                    const remaining = Math.max(twoMinutes - elapsed, 500);
+
+                    window.setTimeout(function () {
+                        const element = document.getElementById('accountPromptModal');
+                        if (!element || localStorage.getItem(promptShownKey) === 'true') return;
+
+                        localStorage.setItem(promptShownKey, 'true');
+                        bootstrap.Modal.getOrCreateInstance(element).show();
+                    }, remaining);
+                } catch {
+                    // Storage can be blocked in private browsers; the site still works normally.
+                }
+            })();
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

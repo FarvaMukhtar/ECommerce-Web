@@ -17,6 +17,7 @@ namespace ECommerce_Web.Data
         public DbSet<Cart> Carts => Set<Cart>();
         public DbSet<CartLine> CartLines => Set<CartLine>();
         public DbSet<ProductMedia> ProductMedia => Set<ProductMedia>();
+        public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -52,6 +53,10 @@ namespace ECommerce_Web.Data
                 .WithMany(p => p.Media)
                 .HasForeignKey(m => m.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<CustomerAccount>()
+                .HasIndex(c => c.NormalizedEmail)
+                .IsUnique();
         }
     }
 }

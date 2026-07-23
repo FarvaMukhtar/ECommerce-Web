@@ -1,3 +1,4 @@
+using ECommerce_Web.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,7 +9,7 @@ namespace ECommerce_Web.Areas.Admin.Controllers
     /// authenticated admin (via cookie authentication).
     /// </summary>
     [Area("Admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.Admin, Roles = "Admin")]
     public abstract class AdminBaseController : Controller
     {
     }

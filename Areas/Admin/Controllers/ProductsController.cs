@@ -11,7 +11,7 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         private const long MaxVideoSize = 100 * 1024 * 1024;
         private const long MaxRequestSize = 600 * 1024 * 1024;
         private static readonly HashSet<string> AllowedImageExtensions =
-            new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+            new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".jfif", ".png", ".gif", ".webp" };
         private static readonly HashSet<string> AllowedVideoExtensions =
             new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".webm", ".ogv", ".mov" };
 
@@ -96,14 +96,14 @@ namespace ECommerce_Web.Areas.Admin.Controllers
             var existing = await _productService.GetByIdAsync(product.Id);
             if (existing == null) return NotFound();
 
-            product.ImageUrl = existing.ImageUrl;
-            product.Media = existing.Media;
-
             var files = mediaFiles?.Where(f => f.Length > 0).ToList() ?? new();
             ValidateMediaFiles(files);
 
             if (!ModelState.IsValid)
             {
+                // Redisplay current gallery if validation fails.
+                product.ImageUrl = existing.ImageUrl;
+                product.Media = existing.Media.OrderBy(m => m.SortOrder).ToList();
                 await PopulateCategoriesAsync(product.CategoryId);
                 return View(product);
             }
@@ -123,13 +123,9 @@ namespace ECommerce_Web.Areas.Admin.Controllers
                 nextSortOrder++;
             }
 
-            if (string.IsNullOrWhiteSpace(product.ImageUrl) ||
-                removedMedia.Any(m => m.MediaUrl == product.ImageUrl))
-            {
-                product.ImageUrl = existing.Media
-                    .OrderBy(m => m.SortOrder)
-                    .FirstOrDefault(m => m.MediaType == ProductMediaType.Image)?.MediaUrl;
-            }
+            product.ImageUrl = existing.Media
+                .OrderBy(m => m.SortOrder)
+                .FirstOrDefault(m => m.MediaType == ProductMediaType.Image)?.MediaUrl;
 
             await _productService.UpdateAsync(product);
 
@@ -178,21 +174,33 @@ namespace ECommerce_Web.Areas.Admin.Controllers
                 {
                     ModelState.AddModelError(
                         "mediaFiles",
-                        $"{file.FileName}: select a JPG, PNG, GIF, WEBP, MP4, WEBM, OGV, or MOV file.");
+                        $"{file.FileName}: select a JPG, JPEG, JFIF, PNG, GIF, WEBP, MP4, WEBM, OGV, or MOV file.");
                     continue;
                 }
 
                 if (isImage && file.Length > MaxImageSize)
+                {
                     ModelState.AddModelError("mediaFiles", $"{file.FileName}: images must be 5 MB or smaller.");
+                    continue;
+                }
 
                 if (isVideo && file.Length > MaxVideoSize)
-                    ModelState.AddModelError("mediaFiles", $"{file.FileName}: videos must be 100 MB or smaller.");
-
-                var expectedContentPrefix = isImage ? "image/" : "video/";
-                if (string.IsNullOrWhiteSpace(file.ContentType) ||
-                    !file.ContentType.StartsWith(expectedContentPrefix, StringComparison.OrdinalIgnoreCase))
                 {
-                    ModelState.AddModelError("mediaFiles", $"{file.FileName}: the file type is invalid.");
+                    ModelState.AddModelError("mediaFiles", $"{file.FileName}: videos must be 100 MB or smaller.");
+                    continue;
+                }
+
+                // Some browsers/OS send empty or generic Content-Type; trust the extension first.
+                if (!string.IsNullOrWhiteSpace(file.ContentType) &&
+                    !string.Equals(file.ContentType, "application/octet-stream", StringComparison.OrdinalIgnoreCase))
+                {
+                    var expectedPrefix = isImage ? "image/" : "video/";
+                    if (!file.ContentType.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ModelState.AddModelError(
+                            "mediaFiles",
+                            $"{file.FileName}: the file content does not match a valid {(isImage ? "image" : "video")} type.");
+                    }
                 }
             }
         }
@@ -203,6 +211,10 @@ namespace ECommerce_Web.Areas.Admin.Controllers
             Directory.CreateDirectory(uploadsFolder);
 
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            // JFIF is JPEG — store as .jpg for better browser compatibility.
+            if (extension == ".jfif")
+                extension = ".jpg";
+
             var fileName = $"{Guid.NewGuid():N}{extension}";
             var filePath = Path.Combine(uploadsFolder, fileName);
 
@@ -212,7 +224,7 @@ namespace ECommerce_Web.Areas.Admin.Controllers
             return new ProductMedia
             {
                 MediaUrl = $"/media/products/{fileName}",
-                MediaType = AllowedImageExtensions.Contains(extension)
+                MediaType = AllowedImageExtensions.Contains(Path.GetExtension(file.FileName))
                     ? ProductMediaType.Image
                     : ProductMediaType.Video,
                 OriginalFileName = Path.GetFileName(file.FileName),

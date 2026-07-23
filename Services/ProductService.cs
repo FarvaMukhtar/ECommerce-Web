@@ -135,7 +135,9 @@ namespace ECommerce_Web.Services
 
         public async Task UpdateAsync(Product product)
         {
-            var existing = await _db.Products.FindAsync(product.Id);
+            var existing = await _db.Products
+                .Include(p => p.Media)
+                .FirstOrDefaultAsync(p => p.Id == product.Id);
             if (existing == null) return;
 
             existing.Name = product.Name;
@@ -146,6 +148,7 @@ namespace ECommerce_Web.Services
             existing.IsFeatured = product.IsFeatured;
             existing.CategoryId = product.CategoryId;
 
+            // Gallery add/remove is applied on the tracked entity before this call.
             await _db.SaveChangesAsync();
         }
 
