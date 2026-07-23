@@ -36,5 +36,8 @@ namespace ECommerce_Web.Models.Entities
         // Foreign key + navigation
         public int CategoryId { get; set; }
         public Category? Category { get; set; }
+
+        /// <summary>Images and videos displayed in the product gallery.</summary>
+        public ICollection<ProductMedia> Media { get; set; } = new List<ProductMedia>();
     }
 }

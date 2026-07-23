@@ -16,6 +16,7 @@ namespace ECommerce_Web.Data
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<Cart> Carts => Set<Cart>();
         public DbSet<CartLine> CartLines => Set<CartLine>();
+        public DbSet<ProductMedia> ProductMedia => Set<ProductMedia>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -45,6 +46,12 @@ namespace ECommerce_Web.Data
 
             modelBuilder.Entity<Cart>()
                 .HasIndex(c => c.SessionId);
+
+            modelBuilder.Entity<ProductMedia>()
+                .HasOne(m => m.Product)
+                .WithMany(p => p.Media)
+                .HasForeignKey(m => m.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

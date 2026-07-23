@@ -8,8 +8,12 @@ namespace ECommerce_Web.Areas.Admin.Controllers
     public class ProductsController : AdminBaseController
     {
         private const long MaxImageSize = 5 * 1024 * 1024;
+        private const long MaxVideoSize = 100 * 1024 * 1024;
+        private const long MaxRequestSize = 600 * 1024 * 1024;
         private static readonly HashSet<string> AllowedImageExtensions =
             new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+        private static readonly HashSet<string> AllowedVideoExtensions =
+            new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".webm", ".ogv", ".mov" };
 
         private readonly IProductService _productService;
         private readonly ICategoryService _categoryService;
@@ -42,9 +46,12 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         // POST: /Admin/Products/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Product product, IFormFile? imageFile)
+        [RequestSizeLimit(MaxRequestSize)]
+        [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestSize)]
+        public async Task<IActionResult> Create(Product product, List<IFormFile>? mediaFiles)
         {
-            ValidateImage(imageFile);
+            var files = mediaFiles?.Where(f => f.Length > 0).ToList() ?? new();
+            ValidateMediaFiles(files);
 
             if (!ModelState.IsValid)
             {
@@ -52,8 +59,14 @@ namespace ECommerce_Web.Areas.Admin.Controllers
                 return View(product);
             }
 
-            if (imageFile is { Length: > 0 })
-                product.ImageUrl = await SaveImageAsync(imageFile);
+            for (var index = 0; index < files.Count; index++)
+            {
+                var media = await SaveMediaAsync(files[index], index);
+                product.Media.Add(media);
+            }
+
+            product.ImageUrl = product.Media
+                .FirstOrDefault(m => m.MediaType == ProductMediaType.Image)?.MediaUrl;
 
             await _productService.CreateAsync(product);
             TempData["AdminMessage"] = $"Product \"{product.Name}\" created.";
@@ -73,13 +86,21 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         // POST: /Admin/Products/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Product product, IFormFile? imageFile)
+        [RequestSizeLimit(MaxRequestSize)]
+        [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestSize)]
+        public async Task<IActionResult> Edit(
+            Product product,
+            List<IFormFile>? mediaFiles,
+            List<int>? removeMediaIds)
         {
             var existing = await _productService.GetByIdAsync(product.Id);
             if (existing == null) return NotFound();
 
             product.ImageUrl = existing.ImageUrl;
-            ValidateImage(imageFile);
+            product.Media = existing.Media;
+
+            var files = mediaFiles?.Where(f => f.Length > 0).ToList() ?? new();
+            ValidateMediaFiles(files);
 
             if (!ModelState.IsValid)
             {
@@ -87,14 +108,33 @@ namespace ECommerce_Web.Areas.Admin.Controllers
                 return View(product);
             }
 
-            var oldImageUrl = product.ImageUrl;
-            if (imageFile is { Length: > 0 })
-                product.ImageUrl = await SaveImageAsync(imageFile);
+            var removeIds = (removeMediaIds ?? new()).ToHashSet();
+            var removedMedia = existing.Media.Where(m => removeIds.Contains(m.Id)).ToList();
+            foreach (var media in removedMedia)
+                existing.Media.Remove(media);
+
+            var nextSortOrder = existing.Media.Count == 0
+                ? 0
+                : existing.Media.Max(m => m.SortOrder) + 1;
+
+            foreach (var file in files)
+            {
+                existing.Media.Add(await SaveMediaAsync(file, nextSortOrder));
+                nextSortOrder++;
+            }
+
+            if (string.IsNullOrWhiteSpace(product.ImageUrl) ||
+                removedMedia.Any(m => m.MediaUrl == product.ImageUrl))
+            {
+                product.ImageUrl = existing.Media
+                    .OrderBy(m => m.SortOrder)
+                    .FirstOrDefault(m => m.MediaType == ProductMediaType.Image)?.MediaUrl;
+            }
 
             await _productService.UpdateAsync(product);
 
-            if (imageFile is { Length: > 0 })
-                DeleteLocalImage(oldImageUrl);
+            foreach (var media in removedMedia)
+                DeleteLocalMedia(media.MediaUrl);
 
             TempData["AdminMessage"] = $"Product \"{product.Name}\" updated.";
             return RedirectToAction(nameof(Index));
@@ -105,7 +145,17 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
+            var product = await _productService.GetByIdAsync(id);
+            if (product == null) return NotFound();
+
             await _productService.DeleteAsync(id);
+
+            foreach (var media in product.Media)
+                DeleteLocalMedia(media.MediaUrl);
+
+            if (!product.Media.Any(m => m.MediaUrl == product.ImageUrl))
+                DeleteLocalMedia(product.ImageUrl);
+
             TempData["AdminMessage"] = "Product deleted.";
             return RedirectToAction(nameof(Index));
         }
@@ -116,45 +166,72 @@ namespace ECommerce_Web.Areas.Admin.Controllers
             ViewBag.Categories = new SelectList(categories, "Id", "Name", selectedId);
         }
 
-        private void ValidateImage(IFormFile? imageFile)
+        private void ValidateMediaFiles(IEnumerable<IFormFile> files)
         {
-            if (imageFile == null || imageFile.Length == 0) return;
+            foreach (var file in files)
+            {
+                var extension = Path.GetExtension(file.FileName);
+                var isImage = AllowedImageExtensions.Contains(extension);
+                var isVideo = AllowedVideoExtensions.Contains(extension);
 
-            var extension = Path.GetExtension(imageFile.FileName);
-            if (!AllowedImageExtensions.Contains(extension))
-                ModelState.AddModelError("imageFile", "Select a JPG, JPEG, PNG, GIF, or WEBP image.");
+                if (!isImage && !isVideo)
+                {
+                    ModelState.AddModelError(
+                        "mediaFiles",
+                        $"{file.FileName}: select a JPG, PNG, GIF, WEBP, MP4, WEBM, OGV, or MOV file.");
+                    continue;
+                }
 
-            if (imageFile.Length > MaxImageSize)
-                ModelState.AddModelError("imageFile", "The image must be 5 MB or smaller.");
+                if (isImage && file.Length > MaxImageSize)
+                    ModelState.AddModelError("mediaFiles", $"{file.FileName}: images must be 5 MB or smaller.");
 
-            if (string.IsNullOrWhiteSpace(imageFile.ContentType) ||
-                !imageFile.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-                ModelState.AddModelError("imageFile", "The selected file is not a valid image.");
+                if (isVideo && file.Length > MaxVideoSize)
+                    ModelState.AddModelError("mediaFiles", $"{file.FileName}: videos must be 100 MB or smaller.");
+
+                var expectedContentPrefix = isImage ? "image/" : "video/";
+                if (string.IsNullOrWhiteSpace(file.ContentType) ||
+                    !file.ContentType.StartsWith(expectedContentPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    ModelState.AddModelError("mediaFiles", $"{file.FileName}: the file type is invalid.");
+                }
+            }
         }
 
-        private async Task<string> SaveImageAsync(IFormFile imageFile)
+        private async Task<ProductMedia> SaveMediaAsync(IFormFile file, int sortOrder)
         {
-            var uploadsFolder = Path.Combine(_environment.WebRootPath, "images", "products");
+            var uploadsFolder = Path.Combine(_environment.WebRootPath, "media", "products");
             Directory.CreateDirectory(uploadsFolder);
 
-            var fileName = $"{Guid.NewGuid():N}{Path.GetExtension(imageFile.FileName).ToLowerInvariant()}";
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var fileName = $"{Guid.NewGuid():N}{extension}";
             var filePath = Path.Combine(uploadsFolder, fileName);
 
             await using var stream = new FileStream(filePath, FileMode.Create);
-            await imageFile.CopyToAsync(stream);
+            await file.CopyToAsync(stream);
 
-            return $"/images/products/{fileName}";
+            return new ProductMedia
+            {
+                MediaUrl = $"/media/products/{fileName}",
+                MediaType = AllowedImageExtensions.Contains(extension)
+                    ? ProductMediaType.Image
+                    : ProductMediaType.Video,
+                OriginalFileName = Path.GetFileName(file.FileName),
+                SortOrder = sortOrder
+            };
         }
 
-        private void DeleteLocalImage(string? imageUrl)
+        private void DeleteLocalMedia(string? mediaUrl)
         {
-            const string localPrefix = "/images/products/";
-            if (string.IsNullOrWhiteSpace(imageUrl) ||
-                !imageUrl.StartsWith(localPrefix, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrWhiteSpace(mediaUrl))
                 return;
 
-            var fileName = Path.GetFileName(imageUrl);
-            var filePath = Path.Combine(_environment.WebRootPath, "images", "products", fileName);
+            var isNewMedia = mediaUrl.StartsWith("/media/products/", StringComparison.OrdinalIgnoreCase);
+            var isLegacyImage = mediaUrl.StartsWith("/images/products/", StringComparison.OrdinalIgnoreCase);
+            if (!isNewMedia && !isLegacyImage) return;
+
+            var folder = isNewMedia ? "media" : "images";
+            var fileName = Path.GetFileName(mediaUrl);
+            var filePath = Path.Combine(_environment.WebRootPath, folder, "products", fileName);
             if (System.IO.File.Exists(filePath))
                 System.IO.File.Delete(filePath);
         }

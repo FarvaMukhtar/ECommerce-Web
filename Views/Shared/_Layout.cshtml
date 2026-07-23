@@ -19,11 +19,28 @@
                 <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-bag-heart-fill me-1"></i>ShopEase
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+
+                <div class="d-flex align-items-center gap-2 order-lg-last ms-auto ms-lg-0">
+                    <a class="btn btn-outline-light btn-sm position-relative cart-nav-btn"
+                       asp-controller="Cart" asp-action="Index" aria-label="Cart">
+                        <i class="bi bi-cart3"></i>
+                        <span class="d-none d-sm-inline ms-1">Cart</span>
+                        @if (cartCount > 0)
+                        {
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
+                                @cartCount
+                            </span>
+                        }
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#mainNav" aria-controls="mainNav"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 mt-2 mt-lg-0">
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
@@ -32,22 +49,14 @@
                         </li>
                     </ul>
 
-                    <form class="d-flex me-3" asp-controller="Shop" asp-action="Index" method="get" role="search">
+                    <form class="d-flex w-100 w-lg-auto mb-2 mb-lg-0 me-lg-3"
+                          asp-controller="Shop" asp-action="Index" method="get" role="search">
                         <div class="input-group">
-                            <input class="form-control" type="search" name="search" placeholder="Search products..." aria-label="Search" />
+                            <input class="form-control" type="search" name="search"
+                                   placeholder="Search products..." aria-label="Search" />
                             <button class="btn btn-light" type="submit"><i class="bi bi-search"></i></button>
                         </div>
                     </form>
-
-                    <a class="btn btn-outline-light position-relative" asp-controller="Cart" asp-action="Index">
-                        <i class="bi bi-cart3"></i> Cart
-                        @if (cartCount > 0)
-                        {
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
-                                @cartCount
-                            </span>
-                        }
-                    </a>
                 </div>
             </div>
         </nav>
@@ -67,7 +76,7 @@
     </main>
 
     <footer class="footer mt-5 py-4 bg-dark text-light">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+        <div class="container d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center text-center text-md-start">
             <span>&copy; @DateTime.Now.Year ShopEase — Demo store built with ASP.NET Core &amp; SQLite.</span>
             <span class="text-muted small">Made with <i class="bi bi-heart-fill text-danger"></i> using Bootstrap</span>
         </div>

@@ -15,7 +15,7 @@
         body { background:#f1f5f7; }
         .admin-sidebar {
             background:linear-gradient(180deg,#1f5c6b 0%, #123b45 100%);
-            min-height:100vh; color:#cfe4ea; width:230px; position:fixed; top:0; left:0;
+            min-height:100vh; color:#cfe4ea; width:230px; position:fixed; top:0; left:0; z-index:1040;
         }
         .admin-sidebar .brand { font-size:20px; font-weight:700; color:#fff; padding:18px 20px; display:block; }
         .admin-sidebar a.nav-link { color:#cfe4ea; padding:11px 20px; border-left:3px solid transparent; }
@@ -30,10 +30,41 @@
         .card { border-radius:12px; }
         .btn-admin { background:var(--admin); color:#fff; }
         .btn-admin:hover { background:var(--admin2); color:#fff; }
+        .admin-mobile-bar { display:none; }
+        .table-responsive { -webkit-overflow-scrolling: touch; }
+        @@media (max-width: 991.98px) {
+            .admin-sidebar { display:none; }
+            .admin-content { margin-left:0; padding:14px; }
+            .admin-mobile-bar {
+                display:flex; align-items:center; justify-content:space-between;
+                background:linear-gradient(135deg,#1f5c6b 0%, #123b45 100%);
+                color:#fff; padding:10px 14px; position:sticky; top:0; z-index:1030;
+            }
+            .admin-mobile-bar .brand { color:#fff; font-weight:700; text-decoration:none; }
+            .topbar { flex-wrap:wrap; gap:10px; }
+            .offcanvas-admin {
+                background:linear-gradient(180deg,#1f5c6b 0%, #123b45 100%);
+                color:#cfe4ea; width:min(280px, 85vw) !important;
+            }
+            .offcanvas-admin .offcanvas-title { color:#fff; }
+            .offcanvas-admin a.nav-link { color:#cfe4ea; padding:11px 8px; }
+            .offcanvas-admin a.nav-link.active { color:#fff; font-weight:600; }
+        }
     </style>
 </head>
 <body>
-    <nav class="admin-sidebar">
+    <div class="admin-mobile-bar">
+        <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+            <i class="bi bi-shop me-1"></i>ShopEase Admin
+        </a>
+        <button class="btn btn-sm btn-outline-light" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#adminMenu"
+                aria-controls="adminMenu">
+            <i class="bi bi-list"></i> Menu
+        </button>
+    </div>
+
+    <nav class="admin-sidebar d-none d-lg-block">
         <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
             <i class="bi bi-shop me-1"></i>ShopEase Admin
         </a>
@@ -48,14 +79,32 @@
         </ul>
     </nav>
 
+    <div class="offcanvas offcanvas-start offcanvas-admin" tabindex="-1" id="adminMenu" aria-labelledby="adminMenuLabel">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <h5 class="offcanvas-title" id="adminMenuLabel"><i class="bi bi-shop me-1"></i>Menu</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <ul class="nav flex-column mt-2">
+                <li><a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li><a class="nav-link @Active("Orders")" asp-area="Admin" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Orders</a></li>
+                <li><a class="nav-link @Active("Products")" asp-area="Admin" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam"></i> Products</a></li>
+                <li><a class="nav-link @Active("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Categories</a></li>
+                <li><a class="nav-link @Active("Customers")" asp-area="Admin" asp-controller="Customers" asp-action="Index"><i class="bi bi-people"></i> Customers</a></li>
+                <li><a class="nav-link @Active("Carts")" asp-area="Admin" asp-controller="Carts" asp-action="Index"><i class="bi bi-cart3"></i> Carts</a></li>
+                <li class="mt-3"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-box-arrow-up-right"></i> View Store</a></li>
+            </ul>
+        </div>
+    </div>
+
     <div class="admin-content">
         <div class="topbar d-flex justify-content-between align-items-center">
             <h5 class="mb-0 text-dark">@ViewData["Title"]</h5>
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-muted small"><i class="bi bi-person-circle me-1"></i>@User.Identity?.Name</span>
+            <div class="d-flex align-items-center gap-2 gap-md-3">
+                <span class="text-muted small text-truncate"><i class="bi bi-person-circle me-1"></i>@User.Identity?.Name</span>
                 <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                     @Html.AntiForgeryToken()
-                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Logout</span></button>
                 </form>
             </div>
         </div>

@@ -226,6 +226,37 @@ namespace ECommerce_Web.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.ProductMedia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MediaType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MediaUrl")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductMedia");
+                });
+
             modelBuilder.Entity("ECommerce_Web.Models.Entities.CartLine", b =>
                 {
                     b.HasOne("ECommerce_Web.Models.Entities.Cart", "Cart")
@@ -267,6 +298,17 @@ namespace ECommerce_Web.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.ProductMedia", b =>
+                {
+                    b.HasOne("ECommerce_Web.Models.Entities.Product", "Product")
+                        .WithMany("Media")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Cart", b =>
                 {
                     b.Navigation("Lines");
@@ -280,6 +322,11 @@ namespace ECommerce_Web.Migrations
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Order", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.Product", b =>
+                {
+                    b.Navigation("Media");
                 });
 #pragma warning restore 612, 618
         }

@@ -54,6 +54,13 @@
     padding:10px 16px; border-radius:6px; margin:12px 0;
   }
   .callout.note{ border-left-color:var(--accent); background:#fdf6e7; }
+  .future-box{
+    border:3px solid #b42318; border-radius:12px; background:#fff4f2;
+    padding:18px 20px; margin:16px 0; box-shadow:0 4px 14px rgba(180,35,24,.12);
+  }
+  .future-box h3{ color:#b42318; margin-top:0; }
+  .keep{ color:#176b3a; font-weight:700; }
+  .remove{ color:#b42318; font-weight:700; }
   table{ border-collapse:collapse; width:100%; margin:12px 0; font-size:12px; }
   th,td{ border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
   th{ background:var(--brand); color:#fff; font-weight:600; }
@@ -92,6 +99,36 @@
   .cover .badges .tag{ background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.3); }
   .cover .foot{ position:absolute; bottom:50px; left:70px; color:#aecdd5; font-size:13px; }
   .cover .logo{ font-size:70px; margin-bottom:18px; }
+  /* Important future-migration highlight (print-friendly) */
+  .highlight-box{
+    background:linear-gradient(180deg,#fff8e6 0%, #fdf0cc 100%);
+    border:3px solid var(--accent);
+    border-radius:12px;
+    padding:18px 20px;
+    margin:16px 0 22px;
+    box-shadow:0 0 0 4px rgba(200,150,26,.18);
+  }
+  .highlight-box h2{
+    color:#8a6500;
+    border-bottom:3px solid var(--accent);
+  }
+  .highlight-box h3{ color:#9a7008; }
+  .highlight-title{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.4px;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:20px;
+    margin-bottom:10px;
+  }
+  .danger-list code{ background:#fff3d1; }
+  .file-del{ color:#b71c1c; font-weight:700; }
+  .file-edit{ color:#0d47a1; font-weight:700; }
+  .file-keep{ color:#1b5e20; font-weight:700; }
 </style>
 </head>
 <body>
@@ -129,7 +166,9 @@
     <li><a href="#cart">9. Cart System — session me kaise store hota hai</a></li>
     <li><a href="#order">10. Order Placement — checkout ka andar ka kaam</a></li>
     <li><a href="#startup">11. App Startup &amp; Data Seeding</a></li>
-    <li><a href="#run">12. Project kaise Chalayein (How to Run)</a></li>
+    <li><a href="#admin">12. Admin Panel — login aur store management</a></li>
+    <li><a href="#run">13. Project kaise Chalayein (How to Run)</a></li>
+    <li><a href="#sqlserver"><b style="color:#8a6500;">&#9888; 14. Future: SQLite &rarr; SQL Server (SSMS) — migrations / delete files (HIGHLIGHTED)</b></a></li>
   </ol>
 </section>
 
@@ -177,8 +216,9 @@
 
   <div class="callout note">
     <b>Note:</b> Ye ek learning / demo project hai. Payment sirf record hota hai
-    (asli paisa nahi katta), aur admin panel abhi nahi hai — sirf customer-side
-    shopping flow banaya gaya hai.
+    (asli paisa nahi katta). Isme customer shopping flow ke saath ek protected
+    <b>Admin Panel</b> bhi hai jahan products, categories, orders, customers aur
+    carts manage kiye ja sakte hain.
   </div>
 </section>
 
@@ -296,6 +336,10 @@ ECommerce Web/
 &#9474;   &#9500;&#9472; CartController.cs      <span class="c"># Add/update/remove cart</span>
 &#9474;   &#9500;&#9472; CheckoutController.cs  <span class="c"># Checkout form + order place</span>
 &#9474;   &#9492;&#9472; OrdersController.cs    <span class="c"># Order success page</span>
+&#9500;&#9472; <span class="k">Areas/Admin/</span>            <span class="c"># Protected admin panel</span>
+&#9474;   &#9500;&#9472; Controllers/           <span class="c"># Dashboard, login, CRUD, orders, carts</span>
+&#9474;   &#9500;&#9472; Models/                <span class="c"># Login, dashboard &amp; customer view models</span>
+&#9474;   &#9492;&#9472; Views/                 <span class="c"># Admin Razor pages + admin layout</span>
 &#9500;&#9472; <span class="k">Services/</span>               <span class="c"># Business logic (asli kaam)</span>
 &#9474;   &#9500;&#9472; ProductService.cs     <span class="c"># Products/categories laana</span>
 &#9474;   &#9500;&#9472; CartService.cs        <span class="c"># Cart ko session me sambhalna</span>
@@ -313,6 +357,7 @@ ECommerce Web/
 &#9474;   &#9492;&#9472; DbSeeder.cs           <span class="c"># Demo data daalna</span>
 &#9500;&#9472; <span class="k">Migrations/</span>            <span class="c"># Database banane ke steps</span>
 &#9500;&#9472; <span class="k">wwwroot/</span>              <span class="c"># CSS, JS, images (static files)</span>
+&#9474;   &#9492;&#9472; media/products/        <span class="c"># Admin se upload ki gayi product images/videos</span>
 &#9500;&#9472; Program.cs             <span class="c"># App ka starting point (setup)</span>
 &#9492;&#9472; appsettings.json       <span class="c"># Settings (database path etc.)</span>
 </pre>
@@ -326,8 +371,9 @@ ECommerce Web/
 <!-- ============ 5. DATABASE ============ -->
 <section class="page page-break" id="db">
   <h2>5. Database Design — Tables &amp; ER Diagram</h2>
-  <p>Database me sirf 4 tables hain. Neeche ER diagram me dikhaya hai ke ye aapas me
-  kaise jude hue hain (kaun kis se related hai).</p>
+  <p>Database me 6 main tables hain. Neeche core shopping tables ka ER diagram hai;
+  iske ilawa <code>Carts</code> aur <code>CartLines</code> admin tracking ke liye
+  persistent cart mirror rakhte hain.</p>
 
   <figure>
     <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" font-family="Segoe UI, Arial, sans-serif">
@@ -422,6 +468,9 @@ ECommerce Web/
     <tr><td><b>Products</b></td><td>Har product — naam, price, stock, image</td><td>Har product ek category se juda</td></tr>
     <tr><td><b>Orders</b></td><td>Customer ka order — naam, address, total, status</td><td>Ek order me kai order-items</td></tr>
     <tr><td><b>OrderItems</b></td><td>Order ke andar har line (kaunsa product, kitni quantity)</td><td>Order aur Product dono se juda</td></tr>
+    <tr><td><b>Carts</b></td><td>Browser session ka cart, customer naam aur checkout status</td><td>Ek cart me kai cart-lines</td></tr>
+    <tr><td><b>CartLines</b></td><td>Persisted cart ke products, quantity aur price</td><td>Har line ek cart se judi (cascade delete)</td></tr>
+    <tr><td><b>ProductMedia</b></td><td>Product gallery: kai images aur videos</td><td>Ek product me kai media files (1 &rarr; &infin;)</td></tr>
   </table>
 
   <div class="callout note">
@@ -563,11 +612,22 @@ ECommerce Web/
 
   <h3>&#128717;&#65039; Shop Page &nbsp;<span class="kbd">ShopController &rarr; Index</span></h3>
   <ul>
-    <li>Saare products grid me dikhata hai.</li>
+    <li>Saare products responsive grid ya horizontal list me dikhata hai.</li>
     <li><b>Category filter:</b> URL me <code>?categoryId=1</code> aane par sirf us category ke products.</li>
     <li><b>Search:</b> Navbar ki search se product ka naam/description dhoondhta hai.</li>
+    <li><b>Availability:</b> In stock aur Out of stock checkboxes; dono select hon to dono types dikhte hain.</li>
+    <li><b>Price range:</b> Minimum aur maximum price (Rs) ke darmiyan products filter hote hain.</li>
+    <li><b>Sorting:</b> Featured, name A–Z/Z–A, price low/high aur date old/new.</li>
+    <li><b>View controls:</b> Grid aur list buttons current filters ko preserve karte hain.</li>
+    <li>Active filter chips, matching item count, highest price hint aur Clear All option.</li>
     <li>Har product card par direct "Add to Cart" (&#128722;) button.</li>
   </ul>
+
+  <div class="callout">
+    <b>Filter URL example:</b>
+    <code>/Shop?categoryId=1&amp;inStock=true&amp;minPrice=1000&amp;maxPrice=10000&amp;sort=price-asc&amp;view=grid</code>.
+    Filters GET query parameters use karte hain, is liye filtered page bookmark ya share kiya ja sakta hai.
+  </div>
 
   <h3>&#128269; Product Details &nbsp;<span class="kbd">ShopController &rarr; Details/{id}</span></h3>
   <ul>
@@ -609,9 +669,11 @@ ECommerce Web/
 <!-- ============ 9. CART ============ -->
 <section class="page page-break" id="cart">
   <h2>9. Cart System — Session Me Kaise Store Hota Hai</h2>
-  <p>Is project me cart <b>database me nahi</b>, balke user ke <b>session</b> me store
-  hota hai. Session ka matlab: server par temporarily rakha gaya data jo sirf usi
-  user ke browser se juda hota hai.</p>
+  <p>Customer ka live cart user ke <b>session</b> me store hota hai. Saath hi
+  <code>CartService</code> us cart ka ek <b>database mirror</b> <code>Carts</code>
+  aur <code>CartLines</code> tables me update karta hai, taake admin active aur
+  checked-out carts dekh sake. Session browser ke shopping experience ke liye hai;
+  database copy reporting aur admin visibility ke liye hai.</p>
 
   <figure>
     <svg xmlns="http://www.w3.org/2000/svg" width="880" height="250" viewBox="0 0 880 250" font-family="Segoe UI, Arial, sans-serif">
@@ -653,8 +715,9 @@ ECommerce Web/
 
   <div class="callout">
     <b>Faida:</b> Login ke baghair bhi cart chalta hai. <br/>
-    <b>Dhyan:</b> Session limited waqt (yahan 2 ghante) tak rehta hai, aur browser/
-    session close hone par cart chala jata hai — kyunki wo database me save nahi hota.
+    <b>Dhyan:</b> Session limited waqt (yahan 2 ghante) tak rehta hai. Database mirror
+    ki wajah se admin cart activity dekh sakta hai, lekin customer ka live cart
+    session ID se control hota hai.
   </div>
 
   <h3>Cart ka total kaise banta hai?</h3>
@@ -724,9 +787,9 @@ ECommerce Web/
   app chalne se pehle:</p>
 
   <div class="grid2">
-    <div class="card"><h4>1. Services register</h4><p>MVC, Database (SQLite), Session, aur apni services (Product/Cart/Order) ko "register" karta hai taake baad me inhe use kiya ja sake.</p></div>
-    <div class="card"><h4>2. Middleware pipeline</h4><p>HTTPS redirect, static files, routing, session — ye tayy karta hai request ke saath step by step kya hoga.</p></div>
-    <div class="card"><h4>3. Default route</h4><p><code>{controller=Home}/{action=Index}/{id?}</code> — is liye khaali URL par Home page khulta hai.</p></div>
+    <div class="card"><h4>1. Services register</h4><p>MVC, SQLite, Session, cookie authentication aur Product/Cart/Order/Admin services register hoti hain.</p></div>
+    <div class="card"><h4>2. Middleware pipeline</h4><p>HTTPS, static files, routing, session, authentication aur authorization request ko step by step process karte hain.</p></div>
+    <div class="card"><h4>3. Routes</h4><p>Default route customer Home kholta hai; area route <code>/Admin</code> ko admin controllers tak le jata hai.</p></div>
     <div class="card"><h4>4. Auto migrate + seed</h4><p>App start hote hi database ban jata hai aur pehli dafa demo products/categories daal deta hai.</p></div>
   </div>
 
@@ -749,14 +812,117 @@ ECommerce Web/
 }</pre>
 </section>
 
-<!-- ============ 12. RUN ============ -->
+<!-- ============ 12. ADMIN ============ -->
+<section class="page page-break" id="admin">
+  <h2>12. Admin Panel — Login aur Store Management</h2>
+  <p class="lead">
+    Admin Panel store owner ke liye protected management area hai. Customer pages
+    public rehte hain, lekin <code>/Admin</code> ke tamam management pages cookie
+    authentication aur <code>Admin</code> role se secure hain.
+  </p>
+
+  <h3>Admin login kaise hota hai?</h3>
+  <div class="step"><div class="num">1</div><div class="body">Browser me <code>https://localhost:7131/Admin</code> kholein.</div></div>
+  <div class="step"><div class="num">2</div><div class="body">Unauthenticated user automatically <code>/Admin/Account/Login</code> par redirect hota hai.</div></div>
+  <div class="step"><div class="num">3</div><div class="body"><b>Username:</b> <code>admin</code> &nbsp; <b>Password:</b> <code>admin123</code></div></div>
+  <div class="step"><div class="num">4</div><div class="body">Successful login par 4-hour authentication cookie banti hai aur Dashboard khulta hai.</div></div>
+
+  <div class="callout note">
+    Credentials <code>appsettings.json</code> ke <code>AdminSettings</code> section
+    me hain aur <code>Areas/Admin/Controllers/AccountController.cs</code> unko check
+    karta hai. Production me plain-text password ki jagah User Secrets, environment
+    variables ya ASP.NET Core Identity use karna chahiye.
+  </div>
+
+  <h3>Admin pages aur unka kaam</h3>
+  <table>
+    <tr><th>Page</th><th>Route</th><th>Function</th></tr>
+    <tr><td><b>Dashboard</b></td><td><code>/Admin</code></td><td>Total sales, orders, products, customers, pending orders, active carts aur low-stock summary; recent orders aur low-stock products.</td></tr>
+    <tr><td><b>Orders</b></td><td><code>/Admin/Orders</code></td><td>Search/filter orders, details aur line items dekhna, status Pending/Paid/Processing/Shipped/Completed/Cancelled me update karna.</td></tr>
+    <tr><td><b>Products</b></td><td><code>/Admin/Products</code></td><td>Products list, create, edit aur delete; price, stock, category, featured flag aur product image manage karna.</td></tr>
+    <tr><td><b>Categories</b></td><td><code>/Admin/Categories</code></td><td>Category create/edit/delete. Product wali category delete nahi hoti, taake data safe rahe.</td></tr>
+    <tr><td><b>Customers</b></td><td><code>/Admin/Customers</code></td><td>Orders se customer summary: contact, order count, total spent aur complete order history.</td></tr>
+    <tr><td><b>Carts</b></td><td><code>/Admin/Carts</code></td><td>Active/all carts, customer/session, item count, total, checkout status aur cart lines.</td></tr>
+  </table>
+
+  <h3>Product media gallery — multiple images &amp; videos</h3>
+  <p>
+    Admin ab ek product ke saath <b>jitni chahe</b> images aur videos add kar sakta hai
+    (5, 10, ya zyada). Create aur Edit forms me multi-select file picker hai; customer
+    product details page par gallery/carousel nazar aati hai.
+  </p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Create Product</h4>
+      <ol>
+        <li>Products &rarr; New Product kholein.</li>
+        <li>Product details aur category fill karein.</li>
+        <li><b>Product Images &amp; Videos</b> me multiple files select karein.</li>
+        <li>Create Product click karein.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4>Edit Product</h4>
+      <ol>
+        <li>Current gallery me har image/video dikhta hai.</li>
+        <li>Remove checkbox se purani files hata sakte hain.</li>
+        <li>Add More se nayi images/videos append hoti hain.</li>
+        <li>Save Changes ke baad gallery update hoti hai.</li>
+      </ol>
+    </div>
+  </div>
+  <table>
+    <tr><th>Upload rule</th><th>Details</th></tr>
+    <tr><td>Count limit</td><td>Fixed 1 nahi — admin jitni files chahe add kar sakta hai</td></tr>
+    <tr><td>Image formats</td><td>JPG, JPEG, PNG, GIF, WEBP (max 5 MB each)</td></tr>
+    <tr><td>Video formats</td><td>MP4, WEBM, OGV, MOV (max 100 MB each)</td></tr>
+    <tr><td>Storage folder</td><td><code>wwwroot/media/products/</code></td></tr>
+    <tr><td>Database table</td><td><code>ProductMedia</code> (MediaUrl, MediaType, SortOrder, OriginalFileName)</td></tr>
+    <tr><td>Primary thumbnail</td><td>Pehli image <code>Product.ImageUrl</code> me bhi store hoti hai (shop cards ke liye)</td></tr>
+    <tr><td>Customer UI</td><td>Product details page par carousel + thumbnail strip + video player</td></tr>
+    <tr><td>Safety</td><td>Extension, MIME type aur size validate; GUID filenames; product delete par files cleanup</td></tr>
+  </table>
+
+  <h3>Admin panel implementation files</h3>
+  <table>
+    <tr><th>File / Folder</th><th>Responsibility</th></tr>
+    <tr><td><code>Areas/Admin/Controllers/AdminBaseController.cs</code></td><td>Admin area aur Admin role authorization sab management controllers par lagata hai.</td></tr>
+    <tr><td><code>Areas/Admin/Controllers/AccountController.cs</code></td><td>Login, authentication cookie aur logout.</td></tr>
+    <tr><td><code>Areas/Admin/Controllers/ProductsController.cs</code></td><td>Product CRUD, multi image/video upload, remove checkboxes, local media cleanup.</td></tr>
+    <tr><td><code>Models/Entities/ProductMedia.cs</code></td><td>Gallery entity: image/video type, URL, sort order.</td></tr>
+    <tr><td><code>Areas/Admin/Views/</code></td><td>Dashboard, orders, products, categories, customers, carts aur shared admin layout.</td></tr>
+    <tr><td><code>Services/AdminService.cs</code></td><td>Dashboard totals, customer aggregation aur persisted cart reporting.</td></tr>
+    <tr><td><code>Migrations/*_AddCartTables.cs</code></td><td><code>Carts</code> aur <code>CartLines</code> tables create karta hai.</td></tr>
+    <tr><td><code>Migrations/*_AddProductMedia.cs</code></td><td><code>ProductMedia</code> table create karta hai.</td></tr>
+  </table>
+
+  <h3>Cart migration fix</h3>
+  <p>
+    Admin Dashboard active carts query karta hai. Isliye <code>AddCartTables</code>
+    migration add ki gayi jo <code>Carts</code>, <code>CartLines</code>, foreign key
+    aur indexes banati hai. Startup par <code>MigrateAsync()</code> pending migration
+    automatically apply karta hai; is se <i>SQLite Error 1: no such table: Carts</i>
+    solve hota hai.
+  </p>
+</section>
+
+<!-- ============ 13. RUN ============ -->
 <section class="page page-break" id="run">
-  <h2>12. Project Kaise Chalayein (How to Run)</h2>
+  <h2>13. Project Kaise Chalayein (How to Run)</h2>
   <p>Bohot aasan — sirf .NET 8 SDK install hona chahiye:</p>
   <div class="step"><div class="num">1</div><div class="body">Terminal me project folder kholein.</div></div>
   <div class="step"><div class="num">2</div><div class="body">Command chalayein: <code>dotnet run</code></div></div>
   <div class="step"><div class="num">3</div><div class="body">Browser me diya gaya URL kholein (jaise <code>https://localhost:xxxx</code>).</div></div>
   <div class="step"><div class="num">4</div><div class="body">Database aur demo products khud ban jayenge — shopping shuru!</div></div>
+
+  <h3>Important URLs</h3>
+  <table>
+    <tr><th>Purpose</th><th>URL</th></tr>
+    <tr><td>Customer home</td><td><code>https://localhost:7131/</code></td></tr>
+    <tr><td>Customer shop</td><td><code>https://localhost:7131/Shop</code></td></tr>
+    <tr><td>Customer cart</td><td><code>https://localhost:7131/Cart</code></td></tr>
+    <tr><td>Admin panel</td><td><code>https://localhost:7131/Admin</code></td></tr>
+  </table>
 
   <div class="callout">
     <b>Zaroori:</b> Pehli dafa chalne par database file khud ban jaati hai
@@ -769,9 +935,216 @@ ECommerce Web/
     <li><b>Controllers</b> requests handle karte hain.</li>
     <li><b>Services</b> asli logic sambhalti hain (products, cart, orders).</li>
     <li><b>EF Core + SQLite</b> data store karta hai.</li>
-    <li><b>Session</b> me cart, aur <b>Views</b> (Razor + Bootstrap) sundar UI dikhate hain.</li>
+    <li><b>Session</b> live cart rakhta hai aur database mirror admin ko cart tracking deta hai.</li>
+    <li><b>Cookie authentication</b> admin management pages ko protect karti hai.</li>
+    <li>Admin product gallery me multiple images aur videos upload/remove kar sakta hai.</li>
     <li>Pura flow: <b>Home &rarr; Shop &rarr; Details &rarr; Cart &rarr; Checkout &rarr; Order Success.</b></li>
   </ul>
+
+  <div class="callout note">
+    <b>Important (future plan):</b> Abhi project <b>SQLite</b> (<code>ecommerce.db</code>) par chal raha hai.
+    Agar baad me aapko <b>SQL Server + SSMS</b> me alag / separate database banana pade,
+    to agla highlighted <b>Section 14</b> follow karein — wahan clear hai kaunsi files
+    <span class="file-del">delete / archive</span> karni hain, kaunsi
+    <span class="file-edit">edit</span> karni hain, aur migrations kaise handle hongi.
+  </div>
+</section>
+
+<!-- ============ 14. SQL SERVER FUTURE GUIDE (HIGHLIGHTED END) ============ -->
+<section class="page page-break" id="sqlserver">
+  <div class="highlight-box">
+    <div class="highlight-title">&#9888; Future Scenario — Properly Highlighted End Section</div>
+    <h2>14. Future: SQLite se SQL Server (SSMS) — Separate Database Scenario</h2>
+    <p class="lead">
+      <b>Aaj:</b> Database ek local file hai — <code>ecommerce.db</code> (SQLite).<br/>
+      <b>Kal:</b> Agar aapko SQL Server Management Studio (SSMS) me <b>alag / separate database</b>
+      banana pade, to <b>SQL Server engine</b> data store karega aur <b>SSMS</b> usay manage/dekhne
+      ka tool hoga. SSMS khud database engine nahi hai.
+    </p>
+
+    <div class="future-box">
+      <h3>&#9888; Sab se Important Rule</h3>
+      <p>
+        <b>Seedha <code>ecommerce.db</code> ya <code>Migrations/</code> delete mat karna.</b>
+        Pehle app stop karo, backup lo, SQL Server schema banao, (agar chahiye to) data transfer
+        + record-count verify karo. Purana SQLite tab tak rollback copy hai.
+        Verify ke baad hi SQLite files archive/delete karo.
+      </p>
+    </div>
+
+    <h3>A. Abhi vs Future — short comparison</h3>
+    <table>
+      <tr><th>Cheez</th><th>Abhi (SQLite)</th><th>Future (SQL Server + SSMS)</th></tr>
+      <tr>
+        <td>Database kahan?</td>
+        <td>Project root: <code>ecommerce.db</code></td>
+        <td>SQL Server me named DB (jaise <code>ShopEaseDb</code>)</td>
+      </tr>
+      <tr>
+        <td>Viewer / tool</td>
+        <td>DB Browser / VS SQLite tools</td>
+        <td><b>SSMS</b></td>
+      </tr>
+      <tr>
+        <td>EF Core provider</td>
+        <td><code>UseSqlite(...)</code></td>
+        <td><code>UseSqlServer(...)</code></td>
+      </tr>
+      <tr>
+        <td>NuGet</td>
+        <td><code>Microsoft.EntityFrameworkCore.Sqlite</code></td>
+        <td><code>Microsoft.EntityFrameworkCore.SqlServer</code></td>
+      </tr>
+      <tr>
+        <td>Migrations</td>
+        <td>Current <code>Migrations/</code> (SQLite-oriented)</td>
+        <td>Archive old &rarr; generate <b>fresh</b> SQL Server migrations</td>
+      </tr>
+    </table>
+
+    <h3>B. Scenario A — Naya khali SQL Server DB (old SQLite data nahi chahiye)</h3>
+    <div class="step"><div class="num">1</div><div class="body"><b>Backup:</b> Git commit/branch + <code>ecommerce.db</code> aur current <code>Migrations/</code> ki copy project se <b>bahar</b> safe folder me rakho.</div></div>
+    <div class="step"><div class="num">2</div><div class="body"><b>SSMS:</b> SQL Server + SSMS install. Connect &rarr; Databases &rarr; New Database &rarr; naam <code>ShopEaseDb</code>.</div></div>
+    <div class="step"><div class="num">3</div><div class="body"><b>Package:</b> <code>Microsoft.EntityFrameworkCore.SqlServer</code> (8.0.10) add karo. SQLite package verify hone tak temporarily rehne do.</div></div>
+    <div class="step"><div class="num">4</div><div class="body"><b>Connection:</b> <code>appsettings.json</code> / User Secrets me SQL Server connection string set karo.</div></div>
+    <div class="step"><div class="num">5</div><div class="body"><b>Program.cs:</b> <code>UseSqlite</code> &rarr; <code>UseSqlServer</code>.</div></div>
+    <div class="step"><div class="num">6</div><div class="body"><b>Migrations:</b> Purani SQLite migrations ko bahar archive karo, phir project ki <code>Migrations/</code> files hata kar fresh SQL Server migration generate karo.</div></div>
+    <div class="step"><div class="num">7</div><div class="body"><b>Schema:</b> <code>dotnet ef database update</code> (ya app run — seeder <code>MigrateAsync</code> chalata hai). SSMS me tables verify karo.</div></div>
+
+<pre><span class="c"># Package</span>
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 8.0.10
+
+<span class="c"># Purani Migrations archive/delete ke baad</span>
+dotnet ef migrations add InitialSqlServer
+dotnet ef database update</pre>
+
+    <h3>C. Required code changes</h3>
+<pre><span class="c">// Program.cs — OLD (SQLite)</span>
+options.UseSqlite(builder.Configuration.GetConnectionString(<span class="s">"DefaultConnection"</span>));
+
+<span class="c">// Program.cs — NEW (SQL Server)</span>
+options.UseSqlServer(builder.Configuration.GetConnectionString(<span class="s">"DefaultConnection"</span>));</pre>
+
+<pre><span class="c">// appsettings.json — local SQL Server example</span>
+<span class="s">"DefaultConnection"</span>:
+  <span class="s">"Server=.;Database=ShopEaseDb;Trusted_Connection=True;TrustServerCertificate=True;"</span></pre>
+
+    <div class="callout note">
+      <b>Security:</b> Production username/password ko Git / <code>appsettings.json</code> me commit mat karo.
+      User Secrets, environment variables, ya Key Vault use karo.
+    </div>
+
+    <h3>D. Scenario B — SQLite ka existing data bhi SQL Server me chahiye</h3>
+    <p>
+      EF migrations sirf <b>schema</b> (tables/columns) banati hain — wo SQLite records
+      automatically SQL Server me copy <b>nahi</b> kartin. Data ke liye alag import step chahiye.
+    </p>
+    <ol>
+      <li>App stop karo (taake WAL pending writes na hon).</li>
+      <li><code>ecommerce.db</code>, <code>ecommerce.db-wal</code>, <code>ecommerce.db-shm</code> ka backup lo.</li>
+      <li>Fresh SQL Server migrations se destination schema banao.</li>
+      <li>Data import (script / ETL / CSV / custom C# utility).</li>
+      <li>FK order: <b>Categories &rarr; Products &rarr; ProductMedia &rarr; Orders &rarr; OrderItems &rarr; Carts &rarr; CartLines</b>.</li>
+      <li>Old IDs preserve karni hon to <code>IDENTITY_INSERT</code> carefully; warna relations remap karo.</li>
+      <li><code>wwwroot/media/products/</code> files bhi copy karo — DB me sirf paths hote hain.</li>
+      <li>Row counts, totals, stock, media, admin pages verify karo.</li>
+      <li>Connection SQL Server par switch karke checkout + admin smoke test karo.</li>
+    </ol>
+
+    <h3>E. Kon si file KEEP / ARCHIVE / DELETE?</h3>
+    <p class="danger-list">Ye table future me aapki main checklist hai:</p>
+    <table>
+      <tr><th>File / Folder</th><th>Decision</th><th>Reason</th></tr>
+      <tr>
+        <td><code>Models/Entities/</code></td>
+        <td class="keep">KEEP</td>
+        <td>Shared models — provider change se inko touch nahi karna</td>
+      </tr>
+      <tr>
+        <td><code>Data/ApplicationDbContext.cs</code>, <code>Data/DbSeeder.cs</code></td>
+        <td class="keep">KEEP</td>
+        <td>DbContext + seeder same rehte hain; sirf provider Program.cs me badalta hai</td>
+      </tr>
+      <tr>
+        <td><code>Services/</code>, Controllers, Views, Areas</td>
+        <td class="keep">KEEP</td>
+        <td>Business/UI logic provider-independent hai</td>
+      </tr>
+      <tr>
+        <td><span class="file-del">Migrations/</span> (saari current files)</td>
+        <td class="remove">ARCHIVE, THEN DELETE FROM PROJECT</td>
+        <td>Ye SQLite-oriented hain. Bahar backup rakho, phir project se hata kar SQL Server ke liye fresh migration banao</td>
+      </tr>
+      <tr>
+        <td><span class="file-del">ecommerce.db</span></td>
+        <td class="remove">BACKUP FIRST → DELETE ONLY AFTER VERIFY</td>
+        <td>Purani SQLite DB. Verify ke baad optional delete / archive</td>
+      </tr>
+      <tr>
+        <td><span class="file-del">ecommerce.db-wal</span>, <span class="file-del">ecommerce.db-shm</span></td>
+        <td class="remove">DELETE ONLY AFTER APP STOPS</td>
+        <td>SQLite temporary runtime files</td>
+      </tr>
+      <tr>
+        <td><span class="file-del">Microsoft.EntityFrameworkCore.Sqlite</span> package</td>
+        <td class="remove">REMOVE LAST</td>
+        <td>SQL Server fully verify hone ke baad <code>.csproj</code> se hatao</td>
+      </tr>
+      <tr>
+        <td><code>wwwroot/media/products/</code></td>
+        <td class="keep">KEEP / COPY</td>
+        <td>Images/videos filesystem par hain, DB me nahi</td>
+      </tr>
+      <tr>
+        <td><span class="file-edit">appsettings.json</span>, <span class="file-edit">Program.cs</span>, <span class="file-edit">.csproj</span></td>
+        <td class="file-edit">EDIT</td>
+        <td>Connection string, <code>UseSqlServer</code>, SqlServer NuGet</td>
+      </tr>
+    </table>
+
+    <p><b>Migrations folder me abhi ye files hain (archive/delete candidates):</b></p>
+    <ul>
+      <li><code>20260722081516_InitialCreate.cs</code> (+ Designer)</li>
+      <li><code>20260723063712_AddCartTables.cs</code> (+ Designer)</li>
+      <li><code>20260723072720_AddProductMedia.cs</code> (+ Designer)</li>
+      <li><code>ApplicationDbContextModelSnapshot.cs</code></li>
+    </ul>
+
+    <h3>F. Print checklist</h3>
+    <table>
+      <tr><th>#</th><th>Action</th><th>Done?</th></tr>
+      <tr><td>1</td><td>Backup: <code>ecommerce.db</code> + <code>Migrations/</code> (bahar copy)</td><td>☐</td></tr>
+      <tr><td>2</td><td>SSMS me <code>ShopEaseDb</code> create</td><td>☐</td></tr>
+      <tr><td>3</td><td>SqlServer NuGet add</td><td>☐</td></tr>
+      <tr><td>4</td><td><span class="file-edit">Edit</span> connection string + <code>UseSqlServer</code></td><td>☐</td></tr>
+      <tr><td>5</td><td>Purani <code>Migrations/</code> archive &rarr; project se hatao</td><td>☐</td></tr>
+      <tr><td>6</td><td>Fresh migration + database update</td><td>☐</td></tr>
+      <tr><td>7</td><td>(Optional) old data import + media copy</td><td>☐</td></tr>
+      <tr><td>8</td><td>SSMS + app verify</td><td>☐</td></tr>
+      <tr><td>9</td><td>Phir <code>ecommerce.db</code> / Sqlite package remove</td><td>☐</td></tr>
+    </table>
+
+    <div class="future-box">
+      <h3>Recommended Safe Sequence</h3>
+      <p>
+        <b>Backup &rarr; SQL Server provider &rarr; new SQL migrations &rarr; schema create
+        &rarr; (optional) data import &rarr; media copy &rarr; verification &rarr; connection switch
+        &rarr; old SQLite archive/delete.</b>
+      </p>
+      <p>
+        Production me sirf startup <code>MigrateAsync()</code> par depend karne ki bajaye
+        controlled step me <code>dotnet ef database update</code> / reviewed SQL script better hai.
+      </p>
+    </div>
+
+    <div class="callout note">
+      <b>Short Urdu summary:</b> Future me jab SSMS me separate SQL Server DB chahiye ho —
+      pehle backup lo, phir SQLite ki <code>.db</code> + purani <code>Migrations</code>
+      archive/hata dena, connection string + <code>UseSqlServer</code> laga dena,
+      nayi migration bana kar SSMS wale database par tables generate kar dena.
+      Entities / services / controllers touch karne ki zaroorat nahi.
+    </div>
+  </div>
 
   <p class="center" style="margin-top:40px; color:#90a4ae; font-size:12px;">
     &mdash; End of Documentation &mdash;

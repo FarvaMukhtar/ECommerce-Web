@@ -3,13 +3,14 @@
     ViewData["Title"] = "Products";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
     <p class="text-muted mb-0">@Model.Count product(s)</p>
     <a asp-action="Create" class="btn btn-admin"><i class="bi bi-plus-lg"></i> New Product</a>
 </div>
 
 <div class="card">
     <div class="card-body p-0">
+        <div class="table-responsive">
         <table class="table mb-0 align-middle">
             <thead>
                 <tr>
@@ -18,6 +19,7 @@
                     <th>Category</th>
                     <th>Price</th>
                     <th>Stock</th>
+                    <th>Media</th>
                     <th>Featured</th>
                     <th class="text-end">Actions</th>
                 </tr>
@@ -27,9 +29,15 @@
             {
                 foreach (var p in Model)
                 {
+                    var cover = p.Media
+                        .Where(m => m.MediaType == ProductMediaType.Image)
+                        .OrderBy(m => m.SortOrder)
+                        .Select(m => m.MediaUrl)
+                        .FirstOrDefault()
+                        ?? p.ImageUrl;
                     <tr>
                         <td>
-                            <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? "https://via.placeholder.com/48?text=%20" : p.ImageUrl)"
+                            <img src="@(string.IsNullOrEmpty(cover) ? "https://via.placeholder.com/48?text=%20" : cover)"
                                  alt="@p.Name" style="width:44px;height:44px;object-fit:cover;border-radius:8px;" />
                         </td>
                         <td class="fw-semibold">@p.Name</td>
@@ -37,6 +45,9 @@
                         <td>Rs @p.Price.ToString("N0")</td>
                         <td>
                             <span class="badge @(p.Stock == 0 ? "bg-danger" : p.Stock <= 5 ? "bg-warning text-dark" : "bg-success")">@p.Stock</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">@p.Media.Count</span>
                         </td>
                         <td>
                             @if (p.IsFeatured)
@@ -61,10 +72,11 @@
             }
             else
             {
-                <tr><td colspan="7" class="text-center text-muted py-4">No products yet. Click "New Product" to add one.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">No products yet. Click "New Product" to add one.</td></tr>
             }
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

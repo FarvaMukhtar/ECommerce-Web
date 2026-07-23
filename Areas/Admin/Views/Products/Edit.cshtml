@@ -57,22 +57,66 @@
                 </div>
 
                 <div class="col-12">
-                    <label for="imageFile" class="form-label">Product Image</label>
-                    <input type="file" id="imageFile" name="imageFile" class="form-control"
-                           accept=".jpg,.jpeg,.png,.gif,.webp,image/*" />
-                    <span class="text-danger small field-validation-valid"
-                          data-valmsg-for="imageFile" data-valmsg-replace="true"></span>
-                    <div class="form-text">Choose a new image to replace the current one. Maximum size: 5 MB.</div>
-                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    <label class="form-label">Current Gallery</label>
+                    @if (Model.Media.Any())
                     {
-                        <img id="imagePreview" src="@Model.ImageUrl" alt="@Model.Name" class="mt-2"
-                             style="max-height:140px;max-width:100%;border-radius:8px;object-fit:cover;" />
+                        <div class="row g-3 mb-3">
+                            @foreach (var media in Model.Media.OrderBy(m => m.SortOrder))
+                            {
+                                <div class="col-6 col-md-3">
+                                    <div class="card h-100">
+                                        @if (media.MediaType == ProductMediaType.Video)
+                                        {
+                                            <video src="@media.MediaUrl" controls preload="metadata"
+                                                   class="card-img-top" style="height:130px;object-fit:cover;"></video>
+                                        }
+                                        else
+                                        {
+                                            <img src="@media.MediaUrl" alt="@Model.Name"
+                                                 class="card-img-top" style="height:130px;object-fit:cover;" />
+                                        }
+                                        <div class="card-body p-2">
+                                            <div class="small text-truncate mb-2" title="@media.OriginalFileName">
+                                                <i class="bi @(media.MediaType == ProductMediaType.Video ? "bi-camera-video" : "bi-image") me-1"></i>
+                                                @(media.OriginalFileName ?? media.MediaType.ToString())
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       name="removeMediaIds" value="@media.Id" id="remove-@media.Id" />
+                                                <label class="form-check-label text-danger small" for="remove-@media.Id">
+                                                    Remove
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <div class="mb-3">
+                            <img src="@Model.ImageUrl" alt="@Model.Name"
+                                 style="height:130px;max-width:220px;border-radius:8px;object-fit:cover;" />
+                            <div class="form-text">Legacy primary image</div>
+                        </div>
                     }
                     else
                     {
-                        <img id="imagePreview" alt="Selected image preview" class="mt-2 d-none"
-                             style="max-height:140px;max-width:100%;border-radius:8px;object-fit:cover;" />
+                        <p class="text-muted small">No media uploaded yet.</p>
                     }
+
+                    <label for="mediaFiles" class="form-label">Add More Images &amp; Videos</label>
+                    <input type="file" id="mediaFiles" name="mediaFiles" class="form-control"
+                           accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.ogv,.mov,image/*,video/*"
+                           multiple />
+                    <span class="text-danger small field-validation-valid"
+                          data-valmsg-for="mediaFiles" data-valmsg-replace="true"></span>
+                    <div class="form-text">
+                        Select any number of files. Images: max 5 MB each. Videos: max 100 MB each.
+                        Checked media above will be removed when you save.
+                    </div>
+                    <div id="mediaPreviews" class="row g-2 mt-1"></div>
                 </div>
             </div>
 
@@ -87,13 +131,33 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        document.getElementById('imageFile').addEventListener('change', function () {
-            const preview = document.getElementById('imagePreview');
-            const file = this.files[0];
-            if (!file) return;
+        document.getElementById('mediaFiles').addEventListener('change', function () {
+            const previews = document.getElementById('mediaPreviews');
+            previews.innerHTML = '';
 
-            preview.src = URL.createObjectURL(file);
-            preview.classList.remove('d-none');
+            Array.from(this.files).forEach(file => {
+                const column = document.createElement('div');
+                column.className = 'col-6 col-md-3';
+
+                const url = URL.createObjectURL(file);
+                const media = file.type.startsWith('video/')
+                    ? document.createElement('video')
+                    : document.createElement('img');
+
+                media.src = url;
+                media.className = 'w-100 rounded border';
+                media.style.height = '130px';
+                media.style.objectFit = 'cover';
+                if (media.tagName === 'VIDEO') media.controls = true;
+
+                const name = document.createElement('div');
+                name.className = 'small text-muted text-truncate mt-1';
+                name.textContent = file.name;
+
+                column.appendChild(media);
+                column.appendChild(name);
+                previews.appendChild(column);
+            });
         });
     </script>
 }

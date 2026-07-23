@@ -14,14 +14,27 @@ namespace ECommerce_Web.Services
             _db = db;
         }
 
-        public async Task<List<Product>> GetProductsAsync(int? categoryId = null, string? search = null)
+        public async Task<List<Product>> GetProductsAsync(
+            IReadOnlyList<int>? categoryIds = null,
+            string? search = null,
+            decimal? minPrice = null,
+            decimal? maxPrice = null,
+            bool inStock = false,
+            bool outOfStock = false,
+            string? sort = null)
         {
             var query = _db.Products
                 .Include(p => p.Category)
+                .Include(p => p.Media)
                 .AsQueryable();
 
-            if (categoryId.HasValue && categoryId.Value > 0)
-                query = query.Where(p => p.CategoryId == categoryId.Value);
+            var selectedCategoryIds = categoryIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            if (selectedCategoryIds is { Count: > 0 })
+                query = query.Where(p => selectedCategoryIds.Contains(p.CategoryId));
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -30,13 +43,60 @@ namespace ECommerce_Web.Services
                                          (p.Description != null && p.Description.Contains(term)));
             }
 
-            return await query.OrderByDescending(p => p.CreatedAt).ToListAsync();
+            if (minPrice.HasValue)
+                query = query.Where(p => p.Price >= minPrice.Value);
+
+            if (maxPrice.HasValue)
+                query = query.Where(p => p.Price <= maxPrice.Value);
+
+            if (inStock && !outOfStock)
+                query = query.Where(p => p.Stock > 0);
+            else if (outOfStock && !inStock)
+                query = query.Where(p => p.Stock <= 0);
+
+            query = sort?.ToLowerInvariant() switch
+            {
+                "name-asc" => query.OrderBy(p => p.Name),
+                "name-desc" => query.OrderByDescending(p => p.Name),
+                "price-asc" => query.OrderBy(p => (double)p.Price),
+                "price-desc" => query.OrderByDescending(p => (double)p.Price),
+                "date-asc" => query.OrderBy(p => p.CreatedAt),
+                "date-desc" => query.OrderByDescending(p => p.CreatedAt),
+                _ => query.OrderByDescending(p => p.IsFeatured)
+                          .ThenByDescending(p => p.CreatedAt)
+            };
+
+            return await query.ToListAsync();
+        }
+
+        public async Task<decimal> GetHighestPriceAsync(IReadOnlyList<int>? categoryIds = null, string? search = null)
+        {
+            var query = _db.Products.AsQueryable();
+
+            var selectedCategoryIds = categoryIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            if (selectedCategoryIds is { Count: > 0 })
+                query = query.Where(p => selectedCategoryIds.Contains(p.CategoryId));
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                query = query.Where(p => p.Name.Contains(term) ||
+                                         (p.Description != null && p.Description.Contains(term)));
+            }
+
+            var highestPrice = await query.Select(p => (double?)p.Price).MaxAsync() ?? 0;
+            return Convert.ToDecimal(highestPrice);
         }
 
         public async Task<Product?> GetByIdAsync(int id)
         {
             return await _db.Products
                 .Include(p => p.Category)
+                .Include(p => p.Media)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
 
@@ -44,6 +104,7 @@ namespace ECommerce_Web.Services
         {
             return await _db.Products
                 .Include(p => p.Category)
+                .Include(p => p.Media)
                 .Where(p => p.IsFeatured)
                 .Take(count)
                 .ToListAsync();
@@ -60,6 +121,7 @@ namespace ECommerce_Web.Services
         {
             return await _db.Products
                 .Include(p => p.Category)
+                .Include(p => p.Media)
                 .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
         }

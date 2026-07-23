@@ -1,41 +1,207 @@
 @model ShopViewModel
 @{
     ViewData["Title"] = "Shop";
+
+    string ShopUrl(string viewMode)
+    {
+        var parts = new List<string>
+        {
+            $"sort={Uri.EscapeDataString(Model.Sort)}",
+            $"view={Uri.EscapeDataString(viewMode)}"
+        };
+
+        foreach (var id in Model.SelectedCategoryIds)
+            parts.Add($"categoryIds={id}");
+
+        if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            parts.Add($"search={Uri.EscapeDataString(Model.SearchTerm)}");
+
+        if (Model.MinPrice.HasValue)
+            parts.Add($"minPrice={Model.MinPrice.Value}");
+
+        if (Model.MaxPrice.HasValue)
+            parts.Add($"maxPrice={Model.MaxPrice.Value}");
+
+        if (Model.InStock)
+            parts.Add("inStock=true");
+
+        if (Model.OutOfStock)
+            parts.Add("outOfStock=true");
+
+        return Url.Action("Index") + "?" + string.Join("&", parts);
+    }
 }
 
 <div class="container mt-4">
-    <div class="row">
-        <!-- Sidebar: categories -->
-        <aside class="col-lg-3 mb-4">
-            <div class="summary-card bg-white p-3">
-                <h6 class="fw-bold mb-3"><i class="bi bi-funnel me-1"></i>Categories</h6>
-                <div class="d-flex flex-column gap-2">
-                    <a class="btn btn-sm @(Model.SelectedCategoryId == null ? "btn-brand" : "btn-outline-secondary") text-start category-pill"
-                       asp-action="Index">All Products</a>
-                    @foreach (var category in Model.Categories)
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0">
+            @(string.IsNullOrEmpty(Model.SearchTerm) ? "Shop" : $"Results for \"{Model.SearchTerm}\"")
+        </h2>
+        <button class="btn btn-outline-secondary d-lg-none" type="button"
+                data-bs-toggle="collapse" data-bs-target="#shopFilters">
+            <i class="bi bi-funnel me-1"></i> Filters
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div id="shopFilters" class="collapse d-lg-block">
+                <form asp-action="Index" method="get" class="shop-filter-panel" id="shopFilterForm">
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
                     {
-                        <a class="btn btn-sm @(Model.SelectedCategoryId == category.Id ? "btn-brand" : "btn-outline-secondary") text-start category-pill"
-                           asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a>
+                        <input type="hidden" name="search" value="@Model.SearchTerm" />
                     }
-                </div>
+                    <input type="hidden" name="sort" value="@Model.Sort" />
+                    <input type="hidden" name="view" value="@Model.ViewMode" />
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="bi bi-funnel me-1"></i>Filters</h5>
+                        @if (Model.HasActiveFilters)
+                        {
+                            <a asp-action="Index" asp-route-sort="@Model.Sort" asp-route-view="@Model.ViewMode"
+                               class="small text-decoration-none">Clear all</a>
+                        }
+                    </div>
+
+                    @if (Model.HasActiveFilters)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            @foreach (var category in Model.SelectedCategories)
+                            {
+                                <span class="filter-chip">@category.Name</span>
+                            }
+                            @if (Model.InStock)
+                            {
+                                <span class="filter-chip">In stock</span>
+                            }
+                            @if (Model.OutOfStock)
+                            {
+                                <span class="filter-chip">Out of stock</span>
+                            }
+                            @if (Model.MinPrice.HasValue || Model.MaxPrice.HasValue)
+                            {
+                                <span class="filter-chip">
+                                    Rs @(Model.MinPrice?.ToString("N0") ?? "0")–@(Model.MaxPrice?.ToString("N0") ?? "Any")
+                                </span>
+                            }
+                        </div>
+                    }
+
+                    <div class="filter-section">
+                        <h6>Availability</h6>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input filter-auto" type="checkbox" name="inStock" value="true"
+                                   id="inStock" checked="@Model.InStock" />
+                            <label class="form-check-label" for="inStock">In stock</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input filter-auto" type="checkbox" name="outOfStock" value="true"
+                                   id="outOfStock" checked="@Model.OutOfStock" />
+                            <label class="form-check-label" for="outOfStock">Out of stock</label>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h6>Price</h6>
+                        <div class="price-range-row">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Rs</span>
+                                <input type="number" name="minPrice" value="@Model.MinPrice"
+                                       min="0" step="1" class="form-control filter-price"
+                                       placeholder="0" inputmode="numeric" />
+                            </div>
+                            <span class="text-muted">to</span>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Rs</span>
+                                <input type="number" name="maxPrice" value="@Model.MaxPrice"
+                                       min="0" step="1" class="form-control filter-price"
+                                       placeholder="@Model.HighestPrice.ToString("N0")" inputmode="numeric" />
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">
+                            Highest price is Rs @Model.HighestPrice.ToString("N0")
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h6>Categories</h6>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox"
+                                   id="category-all"
+                                   checked="@(Model.SelectedCategoryIds.Count == 0)" />
+                            <label class="form-check-label" for="category-all">All categories</label>
+                        </div>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <div class="form-check mb-2">
+                                <input class="form-check-input filter-auto filter-category" type="checkbox"
+                                       name="categoryIds"
+                                       value="@category.Id" id="category-@category.Id"
+                                       checked="@Model.SelectedCategoryIds.Contains(category.Id)" />
+                                <label class="form-check-label" for="category-@category.Id">@category.Name</label>
+                            </div>
+                        }
+                    </div>
+                </form>
             </div>
         </aside>
 
-        <!-- Product grid -->
         <div class="col-lg-9">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="mb-0">
-                    @(string.IsNullOrEmpty(Model.SearchTerm) ? "All Products" : $"Results for \"{Model.SearchTerm}\"")
-                </h4>
+            <div class="shop-toolbar mb-3">
                 <span class="text-muted">@Model.Products.Count item(s)</span>
+
+                <div class="d-flex align-items-center gap-2">
+                    <form asp-action="Index" method="get" id="sortForm" class="d-flex align-items-center gap-2">
+                        @foreach (var id in Model.SelectedCategoryIds)
+                        {
+                            <input type="hidden" name="categoryIds" value="@id" />
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                        {
+                            <input type="hidden" name="search" value="@Model.SearchTerm" />
+                        }
+                        @if (Model.MinPrice.HasValue)
+                        {
+                            <input type="hidden" name="minPrice" value="@Model.MinPrice" />
+                        }
+                        @if (Model.MaxPrice.HasValue)
+                        {
+                            <input type="hidden" name="maxPrice" value="@Model.MaxPrice" />
+                        }
+                        <input type="hidden" name="inStock" value="@Model.InStock.ToString().ToLowerInvariant()" />
+                        <input type="hidden" name="outOfStock" value="@Model.OutOfStock.ToString().ToLowerInvariant()" />
+                        <input type="hidden" name="view" value="@Model.ViewMode" />
+
+                        <label for="sort" class="small text-muted text-nowrap">Sort</label>
+                        <select name="sort" id="sort" class="form-select form-select-sm"
+                                onchange="document.getElementById('sortForm').submit()">
+                            <option value="featured" selected="@(Model.Sort == "featured")">Featured</option>
+                            <option value="name-asc" selected="@(Model.Sort == "name-asc")">Alphabetically, A–Z</option>
+                            <option value="name-desc" selected="@(Model.Sort == "name-desc")">Alphabetically, Z–A</option>
+                            <option value="price-asc" selected="@(Model.Sort == "price-asc")">Price, low to high</option>
+                            <option value="price-desc" selected="@(Model.Sort == "price-desc")">Price, high to low</option>
+                            <option value="date-asc" selected="@(Model.Sort == "date-asc")">Date, old to new</option>
+                            <option value="date-desc" selected="@(Model.Sort == "date-desc")">Date, new to old</option>
+                        </select>
+                    </form>
+
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Product view">
+                        <a href="@ShopUrl("grid")"
+                           class="btn @(Model.ViewMode == "grid" ? "btn-brand" : "btn-outline-secondary")"
+                           title="Grid view"><i class="bi bi-grid"></i></a>
+                        <a href="@ShopUrl("compact")"
+                           class="btn @(Model.ViewMode == "compact" ? "btn-brand" : "btn-outline-secondary")"
+                           title="Compact view"><i class="bi bi-grid-3x3-gap-fill"></i></a>
+                    </div>
+                </div>
             </div>
 
             @if (Model.Products.Any())
             {
-                <div class="row g-4">
+                <div class="row g-4 products-container @(Model.ViewMode == "compact" ? "compact-view" : "grid-view")">
                     @foreach (var product in Model.Products)
                     {
-                        <div class="col-6 col-md-4">
+                        <div class="shop-product-column @(Model.ViewMode == "compact" ? "compact-product-column" : "col-6 col-md-4")">
                             <partial name="_ProductCard" model="product" />
                         </div>
                     }
@@ -44,9 +210,73 @@
             else
             {
                 <div class="alert alert-info">
-                    <i class="bi bi-info-circle me-1"></i>No products found. Try a different category or search.
+                    <i class="bi bi-info-circle me-1"></i>No products match these filters.
+                    <a asp-action="Index" class="alert-link">Clear filters</a>
                 </div>
             }
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script>
+    (function () {
+        var form = document.getElementById('shopFilterForm');
+        if (!form) return;
+
+        var priceTimer = null;
+        var allCategories = document.getElementById('category-all');
+        var categoryChecks = form.querySelectorAll('.filter-category');
+
+        function applyFilters() {
+            form.submit();
+        }
+
+        function syncAllCategoriesState() {
+            if (!allCategories) return;
+            var anySelected = Array.prototype.some.call(categoryChecks, function (c) { return c.checked; });
+            allCategories.checked = !anySelected;
+        }
+
+        if (allCategories) {
+            allCategories.addEventListener('change', function () {
+                if (allCategories.checked) {
+                    categoryChecks.forEach(function (c) { c.checked = false; });
+                    applyFilters();
+                } else {
+                    // Keep at least "all" selected when nothing else is picked.
+                    var anySelected = Array.prototype.some.call(categoryChecks, function (c) { return c.checked; });
+                    if (!anySelected) {
+                        allCategories.checked = true;
+                    }
+                }
+            });
+        }
+
+        categoryChecks.forEach(function (el) {
+            el.addEventListener('change', function () {
+                syncAllCategoriesState();
+                applyFilters();
+            });
+        });
+
+        form.querySelectorAll('.filter-auto:not(.filter-category)').forEach(function (el) {
+            el.addEventListener('change', applyFilters);
+        });
+
+        form.querySelectorAll('.filter-price').forEach(function (el) {
+            el.addEventListener('change', applyFilters);
+            el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyFilters();
+                }
+            });
+            el.addEventListener('input', function () {
+                clearTimeout(priceTimer);
+                priceTimer = setTimeout(applyFilters, 600);
+            });
+        });
+    })();
+</script>
+}

@@ -1,8 +1,16 @@
 @model ECommerce_Web.Models.Entities.Product
+@{
+    var coverImage = Model.Media
+        .Where(m => m.MediaType == ProductMediaType.Image)
+        .OrderBy(m => m.SortOrder)
+        .Select(m => m.MediaUrl)
+        .FirstOrDefault()
+        ?? Model.ImageUrl;
+}
 
 <div class="card product-card">
     <a asp-controller="Shop" asp-action="Details" asp-route-id="@Model.Id">
-        <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/600x400?text=No+Image" : Model.ImageUrl)"
+        <img src="@(string.IsNullOrEmpty(coverImage) ? "https://via.placeholder.com/600x400?text=No+Image" : coverImage)"
              class="product-img" alt="@Model.Name" loading="lazy" />
     </a>
     <div class="card-body d-flex flex-column">

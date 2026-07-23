@@ -15,27 +15,29 @@
         <div class="col-lg-7">
             <div class="summary-card bg-white p-4">
                 <h5 class="mb-3">Items</h5>
-                <table class="table">
-                    <thead>
-                        <tr><th>Product</th><th class="text-center">Qty</th><th class="text-end">Total</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.Items)
-                        {
-                            <tr>
-                                <td>@item.ProductName</td>
-                                <td class="text-center">@item.Quantity</td>
-                                <td class="text-end">Rs @item.LineTotal.ToString("N0")</td>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr><th>Product</th><th class="text-center">Qty</th><th class="text-end">Total</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>@item.ProductName</td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end">Rs @item.LineTotal.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="2" class="text-end">Grand Total</td>
+                                <td class="text-end product-price">Rs @Model.TotalAmount.ToString("N0")</td>
                             </tr>
-                        }
-                    </tbody>
-                    <tfoot>
-                        <tr class="fw-bold">
-                            <td colspan="2" class="text-end">Grand Total</td>
-                            <td class="text-end product-price">Rs @Model.TotalAmount.ToString("N0")</td>
-                        </tr>
-                    </tfoot>
-                </table>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </div>
         <div class="col-lg-5">
