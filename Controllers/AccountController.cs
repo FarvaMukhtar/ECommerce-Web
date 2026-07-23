@@ -60,10 +60,11 @@ namespace ECommerce_Web.Controllers
             }
 
             if (result == PasswordVerificationResult.SuccessRehashNeeded)
-            {
                 account.PasswordHash = _passwordHasher.HashPassword(account, model.Password);
-                await _db.SaveChangesAsync();
-            }
+
+            account.LastLoginAt = DateTime.UtcNow;
+            account.LoginCount++;
+            await _db.SaveChangesAsync();
 
             await SignInCustomerAsync(account, model.RememberMe);
 
@@ -101,7 +102,9 @@ namespace ECommerce_Web.Controllers
                 FullName = model.FullName.Trim(),
                 Email = model.Email.Trim(),
                 NormalizedEmail = normalizedEmail,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                LastLoginAt = DateTime.UtcNow,
+                LoginCount = 1
             };
             account.PasswordHash = _passwordHasher.HashPassword(account, model.Password);
 
