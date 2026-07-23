@@ -68,9 +68,9 @@
                     <ul class="list-group list-group-flush mb-3">
                         @foreach (var item in Model.Cart.Items)
                         {
-                            <li class="list-group-item d-flex justify-content-between px-0">
-                                <span>@item.Name <span class="text-muted">x@item.Quantity</span></span>
-                                <span>Rs @item.LineTotal.ToString("N0")</span>
+                            <li class="list-group-item d-flex justify-content-between gap-2 px-0">
+                                <span class="text-break min-w-0">@item.Name <span class="text-muted">x@item.Quantity</span></span>
+                                <span class="flex-shrink-0">Rs @item.LineTotal.ToString("N0")</span>
                             </li>
                         }
                     </ul>
