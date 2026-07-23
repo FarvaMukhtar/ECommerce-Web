@@ -8,5 +8,11 @@ namespace ECommerce_Web.Services.Interfaces
         Task<Product?> GetByIdAsync(int id);
         Task<List<Product>> GetFeaturedAsync(int count = 4);
         Task<List<Category>> GetCategoriesAsync();
+
+        // Admin CRUD
+        Task<List<Product>> GetAllAsync();
+        Task CreateAsync(Product product);
+        Task UpdateAsync(Product product);
+        Task DeleteAsync(int id);
     }
 }

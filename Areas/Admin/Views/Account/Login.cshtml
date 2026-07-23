@@ -1,0 +1,63 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login - ShopEase</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { background:linear-gradient(160deg,#1f5c6b 0%, #123b45 100%); min-height:100vh; }
+        .login-card { max-width:400px; margin:8% auto; border:none; border-radius:16px; box-shadow:0 10px 40px rgba(0,0,0,.25); }
+        .login-head { background:#1f5c6b; color:#fff; border-radius:16px 16px 0 0; padding:26px; text-align:center; }
+    </style>
+</head>
+<body>
+    <div class="login-card card">
+        <div class="login-head">
+            <i class="bi bi-shield-lock" style="font-size:38px;"></i>
+            <h4 class="mt-2 mb-0">ShopEase Admin</h4>
+            <small class="text-white-50">Sign in to manage your store</small>
+        </div>
+        <div class="card-body p-4">
+            <form asp-area="Admin" asp-controller="Account" asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input asp-for="Username" class="form-control" autofocus />
+                    </div>
+                    <span asp-validation-for="Username" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-key"></i></span>
+                        <input asp-for="Password" class="form-control" type="password" />
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn w-100 text-white" style="background:#1f5c6b;">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                </button>
+            </form>
+            <div class="text-center mt-3">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="small text-muted">&larr; Back to store</a>
+            </div>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

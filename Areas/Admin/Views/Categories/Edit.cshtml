@@ -1,0 +1,36 @@
+@model Category
+@{
+    ViewData["Title"] = "Edit Category";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to categories</a>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-bold"><i class="bi bi-pencil-square me-1"></i>Edit @Model.Name</div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-admin"><i class="bi bi-check-lg"></i> Save Changes</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,69 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Orders";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as OrderStatus?;
+    string StatusBadge(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Paid => "bg-info text-dark",
+        OrderStatus.Processing => "bg-primary",
+        OrderStatus.Shipped => "bg-secondary",
+        OrderStatus.Completed => "bg-success",
+        OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-light text-dark"
+    };
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input name="search" value="@search" class="form-control" placeholder="Search name, order #, email or phone..." />
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var s in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@s" selected="@(status == s)">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-admin"><i class="bi bi-search"></i> Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr><th>Order #</th><th>Customer</th><th>Phone</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody>
+            @if (Model.Any())
+            {
+                foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@o.OrderNumber</td>
+                        <td>@o.CustomerName<br /><span class="text-muted small">@o.Email</span></td>
+                        <td>@o.Phone</td>
+                        <td>Rs @o.TotalAmount.ToString("N0")</td>
+                        <td><span class="badge @(o.PaymentMethod == PaymentMethod.Card ? "bg-dark" : "bg-light text-dark border")">@o.PaymentMethod</span></td>
+                        <td><span class="badge @StatusBadge(o.Status)">@o.Status</span></td>
+                        <td class="small text-muted">@o.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td><a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+            }
+            else { <tr><td colspan="8" class="text-center text-muted py-4">No orders found.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="text-muted small mt-2">@Model.Count order(s)</p>

@@ -67,6 +67,22 @@ namespace ECommerce_Web.Services
                 .ToListAsync();
         }
 
+        public async Task<Order?> GetByIdAsync(int id)
+        {
+            return await _db.Orders
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.Id == id);
+        }
+
+        public async Task UpdateStatusAsync(int id, OrderStatus status)
+        {
+            var order = await _db.Orders.FindAsync(id);
+            if (order == null) return;
+
+            order.Status = status;
+            await _db.SaveChangesAsync();
+        }
+
         private static string GenerateOrderNumber()
         {
             var random = Guid.NewGuid().ToString("N")[..4].ToUpper();

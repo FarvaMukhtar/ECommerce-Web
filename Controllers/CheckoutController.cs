@@ -44,6 +44,7 @@ namespace ECommerce_Web.Controllers
                 return View("Index", model);
 
             var order = await _orderService.CreateOrderAsync(model, cart);
+            _cartService.MarkCheckedOut(model.CustomerName);
             _cartService.Clear();
 
             return RedirectToAction("Success", "Orders", new { orderNumber = order.OrderNumber });

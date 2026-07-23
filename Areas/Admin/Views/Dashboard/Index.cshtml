@@ -1,0 +1,123 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    string StatusBadge(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Paid => "bg-info text-dark",
+        OrderStatus.Processing => "bg-primary",
+        OrderStatus.Shipped => "bg-secondary",
+        OrderStatus.Completed => "bg-success",
+        OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-light text-dark"
+    };
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card text-white" style="background:#1f5c6b;">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div><div class="small text-white-50">Total Sales</div><h4 class="mb-0">Rs @Model.TotalSales.ToString("N0")</h4></div>
+                <i class="bi bi-cash-stack icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card text-white" style="background:#2a7d92;">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div><div class="small text-white-50">Orders</div><h4 class="mb-0">@Model.TotalOrders</h4></div>
+                <i class="bi bi-receipt icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card text-white" style="background:#c8961a;">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div><div class="small text-white-50">Products</div><h4 class="mb-0">@Model.TotalProducts</h4></div>
+                <i class="bi bi-box-seam icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card text-white" style="background:#5b7a4b;">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div><div class="small text-white-50">Customers</div><h4 class="mb-0">@Model.TotalCustomers</h4></div>
+                <i class="bi bi-people icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card"><div class="card-body text-center">
+            <div class="text-muted small">Pending Orders</div><h3 class="mb-0 text-warning">@Model.PendingOrders</h3>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card"><div class="card-body text-center">
+            <div class="text-muted small">Active Carts</div><h3 class="mb-0 text-info">@Model.ActiveCarts</h3>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card"><div class="card-body text-center">
+            <div class="text-muted small">Categories</div><h3 class="mb-0">@Model.TotalCategories</h3>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card"><div class="card-body text-center">
+            <div class="text-muted small">Low Stock (&le;5)</div><h3 class="mb-0 text-danger">@Model.LowStockCount</h3>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-clock-history me-1"></i>Recent Orders</div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @if (Model.RecentOrders.Any())
+                    {
+                        foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id">@o.OrderNumber</a></td>
+                                <td>@o.CustomerName</td>
+                                <td>Rs @o.TotalAmount.ToString("N0")</td>
+                                <td><span class="badge @StatusBadge(o.Status)">@o.Status</span></td>
+                            </tr>
+                        }
+                    }
+                    else { <tr><td colspan="4" class="text-center text-muted py-3">No orders yet.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-exclamation-triangle me-1 text-danger"></i>Low Stock Products</div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>Product</th><th>Stock</th></tr></thead>
+                    <tbody>
+                    @if (Model.LowStockProducts.Any())
+                    {
+                        foreach (var p in Model.LowStockProducts)
+                        {
+                            <tr>
+                                <td><a asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id">@p.Name</a></td>
+                                <td><span class="badge @(p.Stock == 0 ? "bg-danger" : "bg-warning text-dark")">@p.Stock</span></td>
+                            </tr>
+                        }
+                    }
+                    else { <tr><td colspan="2" class="text-center text-muted py-3">All good!</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

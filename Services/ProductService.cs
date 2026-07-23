@@ -53,5 +53,47 @@ namespace ECommerce_Web.Services
         {
             return await _db.Categories.OrderBy(c => c.Name).ToListAsync();
         }
+
+        // ---------- Admin CRUD ----------
+
+        public async Task<List<Product>> GetAllAsync()
+        {
+            return await _db.Products
+                .Include(p => p.Category)
+                .OrderByDescending(p => p.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task CreateAsync(Product product)
+        {
+            product.CreatedAt = DateTime.UtcNow;
+            _db.Products.Add(product);
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task UpdateAsync(Product product)
+        {
+            var existing = await _db.Products.FindAsync(product.Id);
+            if (existing == null) return;
+
+            existing.Name = product.Name;
+            existing.Description = product.Description;
+            existing.Price = product.Price;
+            existing.Stock = product.Stock;
+            existing.ImageUrl = product.ImageUrl;
+            existing.IsFeatured = product.IsFeatured;
+            existing.CategoryId = product.CategoryId;
+
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            var product = await _db.Products.FindAsync(id);
+            if (product == null) return;
+
+            _db.Products.Remove(product);
+            await _db.SaveChangesAsync();
+        }
     }
 }

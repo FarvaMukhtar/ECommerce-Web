@@ -1,0 +1,67 @@
+@model Cart
+@{
+    ViewData["Title"] = "Cart Details";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to carts</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <h5 class="mb-1"><i class="bi bi-cart3 me-1"></i>Cart #@Model.Id</h5>
+                <div class="text-muted small">Customer: @(string.IsNullOrEmpty(Model.CustomerName) ? "Anonymous" : Model.CustomerName)</div>
+                <div class="text-muted small font-monospace">Session: @Model.SessionId</div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                @if (Model.IsCheckedOut)
+                {
+                    <span class="badge bg-success">Checked out</span>
+                }
+                else
+                {
+                    <span class="badge bg-info text-dark">Active</span>
+                }
+                <div class="text-muted small mt-2">Created: @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</div>
+                <div class="text-muted small">Updated: @Model.UpdatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-bold"><i class="bi bi-box-seam me-1"></i>Items</div>
+    <div class="card-body p-0">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr><th>Product</th><th class="text-center">Qty</th><th class="text-end">Unit Price</th><th class="text-end">Line Total</th></tr>
+            </thead>
+            <tbody>
+            @if (Model.Lines.Any())
+            {
+                foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td>@line.ProductName</td>
+                        <td class="text-center">@line.Quantity</td>
+                        <td class="text-end">Rs @line.UnitPrice.ToString("N0")</td>
+                        <td class="text-end">Rs @line.LineTotal.ToString("N0")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="4" class="text-center text-muted py-3">This cart is empty.</td></tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">Total</td>
+                    <td class="text-end fw-bold">Rs @Model.Total.ToString("N0")</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,68 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Customer Orders";
+    var email = ViewBag.Email as string;
+    var first = Model.FirstOrDefault();
+    var totalSpent = Model.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
+    string StatusBadge(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Paid => "bg-info text-dark",
+        OrderStatus.Processing => "bg-primary",
+        OrderStatus.Shipped => "bg-secondary",
+        OrderStatus.Completed => "bg-success",
+        OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-light text-dark"
+    };
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to customers</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="mb-1"><i class="bi bi-person-circle me-1"></i>@first?.CustomerName</h5>
+                <div class="text-muted small"><i class="bi bi-envelope me-1"></i>@email</div>
+                <div class="text-muted small"><i class="bi bi-telephone me-1"></i>@first?.Phone</div>
+                @if (!string.IsNullOrEmpty(first?.City))
+                {
+                    <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>@first.City</div>
+                }
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="text-muted small">Total Orders</div>
+                <h4 class="mb-2">@Model.Count</h4>
+                <div class="text-muted small">Total Spent</div>
+                <h4 class="mb-0 text-success">Rs @totalSpent.ToString("N0")</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-bold"><i class="bi bi-receipt me-1"></i>Order history</div>
+    <div class="card-body p-0">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr><th>Order #</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@o.OrderNumber</td>
+                    <td>@o.Items.Sum(i => i.Quantity)</td>
+                    <td>Rs @o.TotalAmount.ToString("N0")</td>
+                    <td><span class="badge @(o.PaymentMethod == PaymentMethod.Card ? "bg-dark" : "bg-light text-dark border")">@o.PaymentMethod</span></td>
+                    <td><span class="badge @StatusBadge(o.Status)">@o.Status</span></td>
+                    <td class="small text-muted">@o.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

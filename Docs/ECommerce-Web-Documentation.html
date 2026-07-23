@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ECommerce Web — Project Documentation</title>
+<style>
+  :root{
+    --brand:#1f5c6b;
+    --brand2:#2a7d92;
+    --accent:#c8961a;
+    --ink:#1f2a30;
+    --muted:#5b6b73;
+    --line:#d9e2e6;
+    --soft:#f2f7f9;
+    --code:#0f2b33;
+  }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI", Arial, sans-serif;
+    color:var(--ink);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  h1,h2,h3,h4{ color:var(--brand); line-height:1.25; margin:0 0 10px; }
+  h2{
+    font-size:22px; border-bottom:3px solid var(--brand);
+    padding-bottom:6px; margin-top:6px;
+  }
+  h3{ font-size:16.5px; margin-top:18px; color:var(--brand2); }
+  h4{ font-size:14px; color:var(--ink); margin-top:14px; }
+  p{ margin:8px 0; }
+  a{ color:var(--brand2); }
+  code{
+    background:#eef4f6; color:var(--code); padding:1px 6px;
+    border-radius:4px; font-family:"Consolas","Courier New",monospace; font-size:12px;
+  }
+  pre{
+    background:var(--code); color:#e7f0f2; padding:14px 16px; border-radius:8px;
+    font-family:"Consolas","Courier New",monospace; font-size:11.5px; line-height:1.55;
+    overflow:auto; margin:10px 0;
+  }
+  pre .k{ color:#7fd0e0; } pre .s{ color:#f0c674; } pre .c{ color:#8aa7ae; font-style:italic; }
+  .page{ padding:34px 46px; }
+  .page-break{ page-break-before:always; }
+  .lead{ font-size:15px; color:var(--muted); }
+  .tag{
+    display:inline-block; background:var(--soft); color:var(--brand);
+    border:1px solid var(--line); border-radius:20px; padding:3px 12px;
+    font-size:11.5px; font-weight:600; margin:3px 4px 3px 0;
+  }
+  .callout{
+    background:var(--soft); border-left:5px solid var(--brand2);
+    padding:10px 16px; border-radius:6px; margin:12px 0;
+  }
+  .callout.note{ border-left-color:var(--accent); background:#fdf6e7; }
+  table{ border-collapse:collapse; width:100%; margin:12px 0; font-size:12px; }
+  th,td{ border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th{ background:var(--brand); color:#fff; font-weight:600; }
+  tr:nth-child(even) td{ background:#f7fafb; }
+  .step{
+    display:flex; gap:14px; margin:10px 0; padding:12px 14px;
+    border:1px solid var(--line); border-radius:10px; background:#fff;
+  }
+  .step .num{
+    flex:0 0 34px; height:34px; width:34px; border-radius:50%;
+    background:var(--brand); color:#fff; font-weight:700; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step .body{ flex:1; }
+  .step .body b{ color:var(--brand); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .card{
+    border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fff;
+  }
+  .card h4{ margin-top:0; }
+  .center{ text-align:center; }
+  figure{ margin:16px 0; text-align:center; }
+  figcaption{ color:var(--muted); font-size:11.5px; margin-top:6px; font-style:italic; }
+  svg{ max-width:100%; height:auto; }
+  .toc a{ text-decoration:none; color:var(--ink); }
+  .toc li{ margin:6px 0; }
+  .kbd{ font-size:11px; color:var(--muted); }
+  /* Cover */
+  .cover{
+    height:960px; background:linear-gradient(160deg,var(--brand) 0%, #123b45 100%);
+    color:#fff; display:flex; flex-direction:column; justify-content:center;
+    padding:0 70px; position:relative;
+  }
+  .cover h1{ color:#fff; font-size:52px; margin:0 0 6px; letter-spacing:.5px; }
+  .cover .sub{ font-size:20px; color:#cfe4ea; margin-bottom:36px; }
+  .cover .badges .tag{ background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.3); }
+  .cover .foot{ position:absolute; bottom:50px; left:70px; color:#aecdd5; font-size:13px; }
+  .cover .logo{ font-size:70px; margin-bottom:18px; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="logo">&#128717;&#65039;</div>
+  <h1>ShopEase</h1>
+  <div class="sub">ECommerce Web — Complete Project Documentation</div>
+  <div class="badges">
+    <span class="tag">ASP.NET Core 8 (MVC)</span>
+    <span class="tag">C#</span>
+    <span class="tag">Entity Framework Core</span>
+    <span class="tag">SQLite</span>
+    <span class="tag">Bootstrap 5</span>
+  </div>
+  <div class="foot">
+    Project Workflow Guide &nbsp;&bull;&nbsp; Easy Explanation with Diagrams<br/>
+    Prepared for developers &amp; reviewers
+  </div>
+</section>
+
+<!-- ============ TOC ============ -->
+<section class="page page-break">
+  <h2>Table of Contents / Fehrist</h2>
+  <ol class="toc">
+    <li><a href="#intro">1. Project ka Taaruf (Introduction)</a></li>
+    <li><a href="#tech">2. Technology Stack — kya kya use hua hai</a></li>
+    <li><a href="#arch">3. Architecture (MVC) — poore project ka naqsha</a></li>
+    <li><a href="#folders">4. Folder Structure — files kahan hain</a></li>
+    <li><a href="#db">5. Database Design — tables &amp; ER Diagram</a></li>
+    <li><a href="#journey">6. User Journey — customer ka pura safar</a></li>
+    <li><a href="#lifecycle">7. Request Lifecycle — ek click andar kaise chalta hai</a></li>
+    <li><a href="#features">8. Har Feature ki Detail (page by page)</a></li>
+    <li><a href="#cart">9. Cart System — session me kaise store hota hai</a></li>
+    <li><a href="#order">10. Order Placement — checkout ka andar ka kaam</a></li>
+    <li><a href="#startup">11. App Startup &amp; Data Seeding</a></li>
+    <li><a href="#run">12. Project kaise Chalayein (How to Run)</a></li>
+  </ol>
+</section>
+
+<!-- ============ 1. INTRO ============ -->
+<section class="page page-break" id="intro">
+  <h2>1. Project ka Taaruf (Introduction)</h2>
+  <p class="lead">
+    <b>ShopEase</b> ek simple online shopping website (E-Commerce store) hai jo
+    <b>ASP.NET Core 8 MVC</b> me banaya gaya hai. Is website par customer products
+    dekh sakta hai, cart me add kar sakta hai, aur order place kar sakta hai — bilkul
+    kisi asli online store ki tarah.
+  </p>
+
+  <div class="callout">
+    <b>Aasan alfaaz me:</b> Ye ek demo online dukaan (store) hai. Yahan
+    <b>login ki zaroorat nahi</b> — koi bhi aa kar product dekh sakta hai, cart bana
+    sakta hai aur "Cash on Delivery" ya "Card" se order de sakta hai.
+  </div>
+
+  <h3>Project kya kya karta hai?</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>&#128722; Customer ke liye</h4>
+      <ul>
+        <li>Home page par featured products &amp; categories</li>
+        <li>Shop page par saare products dekhna</li>
+        <li>Category se filter &amp; naam se <b>search</b></li>
+        <li>Product ki poori detail dekhna</li>
+        <li>Cart me add / quantity change / remove</li>
+        <li>Checkout form bhar kar order dena</li>
+        <li>Order confirmation (order number ke saath)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>&#9881;&#65039; System khud kya karta hai</h4>
+      <ul>
+        <li>Pehli dafa chalne par database bana deta hai</li>
+        <li>Demo products &amp; categories daal deta hai (seeding)</li>
+        <li>Cart ko user ke <b>session</b> me sambhalta hai</li>
+        <li>Order banate waqt <b>stock kam</b> kar deta hai</li>
+        <li>Har order ka unique <b>Order Number</b> banata hai</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <b>Note:</b> Ye ek learning / demo project hai. Payment sirf record hota hai
+    (asli paisa nahi katta), aur admin panel abhi nahi hai — sirf customer-side
+    shopping flow banaya gaya hai.
+  </div>
+</section>
+
+<!-- ============ 2. TECH ============ -->
+<section class="page page-break" id="tech">
+  <h2>2. Technology Stack</h2>
+  <p>Ye raha wo saara "saaman" jis se project bana hai:</p>
+  <table>
+    <tr><th>Cheez</th><th>Kya use hua</th><th>Kaam kya hai (aasan zubaan me)</th></tr>
+    <tr><td>Framework</td><td>ASP.NET Core 8 (MVC)</td><td>Poori website ka engine — requests handle karta hai</td></tr>
+    <tr><td>Language</td><td>C#</td><td>Saara logic isi me likha hai</td></tr>
+    <tr><td>Database ORM</td><td>Entity Framework Core 8</td><td>C# objects ko database tables se jodta hai (SQL khud likhne ki zaroorat nahi)</td></tr>
+    <tr><td>Database</td><td>SQLite</td><td>Ek chhoti file-based database (koi server install nahi karna padta)</td></tr>
+    <tr><td>UI / Design</td><td>Bootstrap 5 + Bootstrap Icons</td><td>Website ka khoobsurat, mobile-friendly look</td></tr>
+    <tr><td>Views</td><td>Razor (.cshtml)</td><td>HTML + C# mila kar pages banata hai</td></tr>
+    <tr><td>Cart storage</td><td>Session</td><td>Cart temporarily user ke browser session me rehta hai</td></tr>
+  </table>
+
+  <h3>Design Pattern — MVC kya hai?</h3>
+  <p>Poora project <b>MVC</b> (Model - View - Controller) pattern par bana hai.
+  Iska matlab: kaam ko 3 hisson me baant diya gaya hai taake code saaf rahe.</p>
+  <div class="grid2">
+    <div class="card"><h4>M &mdash; Model</h4><p>Data + rules. Jaise <code>Product</code>, <code>Order</code>. Ye batate hain data kaisa dikhega.</p></div>
+    <div class="card"><h4>V &mdash; View</h4><p>Jo screen par nazar aata hai (HTML pages). <code>.cshtml</code> files.</p></div>
+    <div class="card"><h4>C &mdash; Controller</h4><p>Traffic police. User ki request leta hai, kaam karwata hai, view wapas bhejta hai.</p></div>
+    <div class="card"><h4>+ Services</h4><p>Extra layer jahan asli logic (products laana, order banana) rehta hai. Controller ko halka rakhta hai.</p></div>
+  </div>
+</section>
+
+<!-- ============ 3. ARCHITECTURE ============ -->
+<section class="page page-break" id="arch">
+  <h2>3. Architecture — Poore Project ka Naqsha</h2>
+  <p>Neeche diagram me dikhaya gaya hai ke ek request browser se le kar database tak
+  kaise jaati hai, aur data wapas page par kaise pohanchta hai.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="ar" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#546e7a"/></marker>
+      </defs>
+      <rect x="0" y="0" width="900" height="470" fill="#f5f8fa"/>
+
+      <!-- Browser -->
+      <rect x="40" y="180" width="150" height="90" rx="10" fill="#1f5c6b"/>
+      <text x="115" y="215" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Browser</text>
+      <text x="115" y="238" text-anchor="middle" fill="#cfe4ea" font-size="11">User / Customer</text>
+
+      <!-- Controller -->
+      <rect x="260" y="60" width="180" height="90" rx="10" fill="#fff" stroke="#2a7d92" stroke-width="2"/>
+      <text x="350" y="92" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Controllers</text>
+      <text x="350" y="112" text-anchor="middle" fill="#5b6b73" font-size="10.5">Home, Shop, Cart,</text>
+      <text x="350" y="128" text-anchor="middle" fill="#5b6b73" font-size="10.5">Checkout, Orders</text>
+
+      <!-- Views -->
+      <rect x="260" y="300" width="180" height="90" rx="10" fill="#fff" stroke="#c8961a" stroke-width="2"/>
+      <text x="350" y="332" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Views (Razor)</text>
+      <text x="350" y="352" text-anchor="middle" fill="#5b6b73" font-size="10.5">.cshtml pages</text>
+      <text x="350" y="368" text-anchor="middle" fill="#5b6b73" font-size="10.5">HTML + Bootstrap</text>
+
+      <!-- Services -->
+      <rect x="510" y="60" width="180" height="90" rx="10" fill="#fff" stroke="#2a7d92" stroke-width="2"/>
+      <text x="600" y="92" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Services</text>
+      <text x="600" y="112" text-anchor="middle" fill="#5b6b73" font-size="10.5">Product, Cart, Order</text>
+      <text x="600" y="128" text-anchor="middle" fill="#5b6b73" font-size="10.5">(business logic)</text>
+
+      <!-- DbContext -->
+      <rect x="510" y="200" width="180" height="80" rx="10" fill="#fff" stroke="#2a7d92" stroke-width="2"/>
+      <text x="600" y="232" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">EF Core</text>
+      <text x="600" y="252" text-anchor="middle" fill="#5b6b73" font-size="10.5">ApplicationDbContext</text>
+
+      <!-- DB -->
+      <rect x="750" y="200" width="120" height="80" rx="10" fill="#37474f"/>
+      <text x="810" y="232" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">SQLite</text>
+      <text x="810" y="252" text-anchor="middle" fill="#cfd8dc" font-size="10">.db file</text>
+
+      <!-- arrows -->
+      <line x1="190" y1="205" x2="258" y2="120" stroke="#546e7a" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="205" y="150" fill="#546e7a" font-size="10">1. request</text>
+      <line x1="440" y1="105" x2="508" y2="105" stroke="#546e7a" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="452" y="96" fill="#546e7a" font-size="10">2. call</text>
+      <line x1="600" y1="150" x2="600" y2="198" stroke="#546e7a" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="608" y="178" fill="#546e7a" font-size="10">3. query</text>
+      <line x1="690" y1="240" x2="748" y2="240" stroke="#546e7a" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="695" y="230" fill="#546e7a" font-size="10">4. SQL</text>
+      <line x1="510" y1="105" x2="365" y2="150" stroke="#90a4ae" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+      <text x="415" y="140" fill="#90a4ae" font-size="10">5. data (Model)</text>
+      <line x1="350" y1="150" x2="350" y2="298" stroke="#c8961a" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="358" y="230" fill="#c8961a" font-size="10">6. build view</text>
+      <line x1="258" y1="360" x2="192" y2="255" stroke="#c8961a" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="120" y="330" fill="#c8961a" font-size="10">7. HTML page</text>
+    </svg>
+    <figcaption>Figure 1 — Request ka safar: Browser &rarr; Controller &rarr; Service &rarr; EF Core &rarr; Database, aur wapas View ke zariye HTML.</figcaption>
+  </figure>
+
+  <h3>Layers ka kaam — 1 line me</h3>
+  <table>
+    <tr><th>Layer</th><th>Zimma-daari</th></tr>
+    <tr><td><b>Controller</b></td><td>Request pakadna aur sahi service ko bulana</td></tr>
+    <tr><td><b>Service</b></td><td>Asli kaam: products laana, cart badalna, order banana</td></tr>
+    <tr><td><b>EF Core (DbContext)</b></td><td>C# code ko SQL me badal kar database se baat karna</td></tr>
+    <tr><td><b>Model / Entity</b></td><td>Data ka shape (Product, Order, Category...)</td></tr>
+    <tr><td><b>View</b></td><td>Data ko khoobsurat HTML page me dikhana</td></tr>
+  </table>
+</section>
+
+<!-- ============ 4. FOLDERS ============ -->
+<section class="page page-break" id="folders">
+  <h2>4. Folder Structure — Files Kahan Hain</h2>
+  <p>Project ki main folders aur unme kya rakha hai:</p>
+<pre>
+ECommerce Web/
+&#9500;&#9472; <span class="k">Controllers/</span>            <span class="c"># Traffic police - requests handle karte hain</span>
+&#9474;   &#9500;&#9472; HomeController.cs      <span class="c"># Home page</span>
+&#9474;   &#9500;&#9472; ShopController.cs      <span class="c"># Product list + details</span>
+&#9474;   &#9500;&#9472; CartController.cs      <span class="c"># Add/update/remove cart</span>
+&#9474;   &#9500;&#9472; CheckoutController.cs  <span class="c"># Checkout form + order place</span>
+&#9474;   &#9492;&#9472; OrdersController.cs    <span class="c"># Order success page</span>
+&#9500;&#9472; <span class="k">Services/</span>               <span class="c"># Business logic (asli kaam)</span>
+&#9474;   &#9500;&#9472; ProductService.cs     <span class="c"># Products/categories laana</span>
+&#9474;   &#9500;&#9472; CartService.cs        <span class="c"># Cart ko session me sambhalna</span>
+&#9474;   &#9500;&#9472; OrderService.cs       <span class="c"># Order banana, stock kam karna</span>
+&#9474;   &#9492;&#9472; Interfaces/           <span class="c"># Services ke contracts</span>
+&#9500;&#9472; <span class="k">Models/</span>
+&#9474;   &#9500;&#9472; Entities/             <span class="c"># Database tables (Product, Order...)</span>
+&#9474;   &#9500;&#9472; Cart/                 <span class="c"># CartItem (session ka item)</span>
+&#9474;   &#9492;&#9472; ViewModels/           <span class="c"># Page ko bheja jane wala data</span>
+&#9500;&#9472; <span class="k">Views/</span>                 <span class="c"># .cshtml pages (jo screen par dikhte)</span>
+&#9474;   &#9500;&#9472; Home/  Shop/  Cart/  Checkout/  Orders/
+&#9474;   &#9492;&#9472; Shared/               <span class="c"># _Layout, _ProductCard (reusable)</span>
+&#9500;&#9472; <span class="k">Data/</span>
+&#9474;   &#9500;&#9472; ApplicationDbContext.cs  <span class="c"># Database ka naqsha</span>
+&#9474;   &#9492;&#9472; DbSeeder.cs           <span class="c"># Demo data daalna</span>
+&#9500;&#9472; <span class="k">Migrations/</span>            <span class="c"># Database banane ke steps</span>
+&#9500;&#9472; <span class="k">wwwroot/</span>              <span class="c"># CSS, JS, images (static files)</span>
+&#9500;&#9472; Program.cs             <span class="c"># App ka starting point (setup)</span>
+&#9492;&#9472; appsettings.json       <span class="c"># Settings (database path etc.)</span>
+</pre>
+  <div class="callout">
+    <b>Yaad rakhein:</b> Controller &rarr; Service &rarr; Data — ye teen hamesha
+    saath kaam karti hain. Controller khud database ko haath nahi lagata; wo hamesha
+    Service se kaam karwata hai. Isse code testable aur saaf rehta hai.
+  </div>
+</section>
+
+<!-- ============ 5. DATABASE ============ -->
+<section class="page page-break" id="db">
+  <h2>5. Database Design — Tables &amp; ER Diagram</h2>
+  <p>Database me sirf 4 tables hain. Neeche ER diagram me dikhaya hai ke ye aapas me
+  kaise jude hue hain (kaun kis se related hai).</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" font-family="Segoe UI, Arial, sans-serif">
+      <defs>
+        <style>
+          .box{fill:#ffffff;stroke:#b0bec5;stroke-width:1.5}.hdr{fill:#1f5c6b}
+          .hdrText{fill:#fff;font-size:16px;font-weight:700}.col{fill:#263238;font-size:13px}
+          .colKey{fill:#263238;font-size:13px;font-weight:700}.type{fill:#78909c;font-size:12px}
+          .pk{fill:#c8961a;font-size:12px;font-weight:700}.fk{fill:#2980b9;font-size:12px;font-weight:700}
+          .uq{fill:#8e44ad;font-size:12px;font-weight:700}.rowsep{stroke:#eceff1;stroke-width:1}
+          .rel{stroke:#546e7a;stroke-width:2;fill:none}.card{fill:#37474f;font-size:14px;font-weight:700}
+          .relLbl{fill:#546e7a;font-size:11px}.title{fill:#1f5c6b;font-size:22px;font-weight:700}
+          .legend{fill:#455a64;font-size:12px}
+        </style>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#546e7a"/></marker>
+      </defs>
+      <rect x="0" y="0" width="1240" height="820" fill="#f5f8fa"/>
+      <text x="620" y="30" text-anchor="middle" class="title">ECommerce Web - Database ER Diagram</text>
+      <polyline class="rel" marker-end="url(#arrow)" points="210,158 210,196 230,196 230,228"/>
+      <text x="196" y="176" class="card">1</text><text x="236" y="222" class="card">&#8734;</text>
+      <text x="250" y="200" class="relLbl">Products.CategoryId -&gt; Categories.Id (Restrict)</text>
+      <polyline class="rel" marker-end="url(#arrow)" points="400,281 435,281 435,663 468,663"/>
+      <text x="410" y="272" class="card">1</text><text x="446" y="657" class="card">&#8734;</text>
+      <text x="300" y="530" class="relLbl">Products.Id -&gt; OrderItems.ProductId (Cascade)</text>
+      <polyline class="rel" marker-end="url(#arrow)" points="1030,364 1030,637 802,637"/>
+      <text x="1036" y="384" class="card">1</text><text x="812" y="628" class="card">&#8734;</text>
+      <text x="838" y="620" class="relLbl">Orders.Id -&gt; OrderItems.OrderId (Cascade)</text>
+      <g transform="translate(60,40)">
+        <rect class="box" width="300" height="118" rx="8"/><rect class="hdr" x="1.5" y="1.5" width="297" height="34" rx="7"/>
+        <text x="14" y="24" class="hdrText">CATEGORIES</text>
+        <line class="rowsep" x1="1.5" y1="62" x2="298.5" y2="62"/><line class="rowsep" x1="1.5" y1="88" x2="298.5" y2="88"/>
+        <text x="14" y="54" class="colKey">Id</text><text x="286" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+        <text x="14" y="80" class="col">Name</text><text x="286" y="80" text-anchor="end" class="type">string(100)</text>
+        <text x="14" y="106" class="col">Description</text><text x="286" y="106" text-anchor="end" class="type">string(500) null</text>
+      </g>
+      <g transform="translate(60,228)">
+        <rect class="box" width="340" height="274" rx="8"/><rect class="hdr" x="1.5" y="1.5" width="337" height="34" rx="7"/>
+        <text x="14" y="24" class="hdrText">PRODUCTS</text>
+        <text x="14" y="54" class="colKey">Id</text><text x="326" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+        <text x="14" y="80" class="col">Name</text><text x="326" y="80" text-anchor="end" class="type">string(150)</text>
+        <text x="14" y="106" class="col">Description</text><text x="326" y="106" text-anchor="end" class="type">string(2000) null</text>
+        <text x="14" y="132" class="col">Price</text><text x="326" y="132" text-anchor="end" class="type">decimal(18,2)</text>
+        <text x="14" y="158" class="col">Stock</text><text x="326" y="158" text-anchor="end" class="type">int</text>
+        <text x="14" y="184" class="col">ImageUrl</text><text x="326" y="184" text-anchor="end" class="type">string(300) null</text>
+        <text x="14" y="210" class="col">IsFeatured</text><text x="326" y="210" text-anchor="end" class="type">bool</text>
+        <text x="14" y="236" class="col">CreatedAt</text><text x="326" y="236" text-anchor="end" class="type">datetime</text>
+        <text x="14" y="262" class="colKey">CategoryId</text><text x="326" y="262" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="fk">FK</tspan></text>
+      </g>
+      <g transform="translate(860,40)">
+        <rect class="box" width="340" height="326" rx="8"/><rect class="hdr" x="1.5" y="1.5" width="337" height="34" rx="7"/>
+        <text x="14" y="24" class="hdrText">ORDERS</text>
+        <text x="14" y="54" class="colKey">Id</text><text x="326" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+        <text x="14" y="80" class="colKey">OrderNumber</text><text x="326" y="80" text-anchor="end"><tspan class="type">string(30) &#183; </tspan><tspan class="uq">UQ</tspan></text>
+        <text x="14" y="106" class="col">CustomerName</text><text x="326" y="106" text-anchor="end" class="type">string(120)</text>
+        <text x="14" y="132" class="col">Email</text><text x="326" y="132" text-anchor="end" class="type">string(150)</text>
+        <text x="14" y="158" class="col">Phone</text><text x="326" y="158" text-anchor="end" class="type">string(30)</text>
+        <text x="14" y="184" class="col">ShippingAddress</text><text x="326" y="184" text-anchor="end" class="type">string(250)</text>
+        <text x="14" y="210" class="col">City</text><text x="326" y="210" text-anchor="end" class="type">string(80) null</text>
+        <text x="14" y="236" class="col">TotalAmount</text><text x="326" y="236" text-anchor="end" class="type">decimal(18,2)</text>
+        <text x="14" y="262" class="col">PaymentMethod</text><text x="326" y="262" text-anchor="end" class="type">enum (0,1)</text>
+        <text x="14" y="288" class="col">Status</text><text x="326" y="288" text-anchor="end" class="type">enum (0-5)</text>
+        <text x="14" y="314" class="col">CreatedAt</text><text x="326" y="314" text-anchor="end" class="type">datetime</text>
+      </g>
+      <g transform="translate(470,560)">
+        <rect class="box" width="332" height="196" rx="8"/><rect class="hdr" x="1.5" y="1.5" width="329" height="34" rx="7"/>
+        <text x="14" y="24" class="hdrText">ORDER_ITEMS</text>
+        <text x="14" y="54" class="colKey">Id</text><text x="318" y="54" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="pk">PK</tspan></text>
+        <text x="14" y="80" class="colKey">OrderId</text><text x="318" y="80" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="fk">FK</tspan></text>
+        <text x="14" y="106" class="colKey">ProductId</text><text x="318" y="106" text-anchor="end"><tspan class="type">int &#183; </tspan><tspan class="fk">FK</tspan></text>
+        <text x="14" y="132" class="col">ProductName</text><text x="318" y="132" text-anchor="end" class="type">string(150)</text>
+        <text x="14" y="158" class="col">UnitPrice</text><text x="318" y="158" text-anchor="end" class="type">decimal(18,2)</text>
+        <text x="14" y="184" class="col">Quantity</text><text x="318" y="184" text-anchor="end" class="type">int</text>
+      </g>
+      <g transform="translate(60,700)">
+        <rect x="0" y="0" width="360" height="96" rx="8" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>
+        <text x="14" y="24" class="legend" font-weight="700">Legend</text>
+        <text x="14" y="46" class="pk">PK</text><text x="44" y="46" class="legend">= Primary Key</text>
+        <text x="150" y="46" class="fk">FK</text><text x="180" y="46" class="legend">= Foreign Key</text>
+        <text x="280" y="46" class="uq">UQ</text><text x="312" y="46" class="legend">= Unique</text>
+        <text x="14" y="70" class="card">1</text><text x="30" y="70" class="legend">= one side</text>
+        <text x="150" y="70" class="card">&#8734;</text><text x="176" y="70" class="legend">= many side</text>
+        <text x="14" y="88" class="legend">Arrow points from child (FK) toward parent (PK).</text>
+      </g>
+    </svg>
+    <figcaption>Figure 2 — Database ER Diagram (4 tables aur unke relationships).</figcaption>
+  </figure>
+
+  <h3>Tables ka matlab — aasan zubaan me</h3>
+  <table>
+    <tr><th>Table</th><th>Kya rakhta hai</th><th>Relationship</th></tr>
+    <tr><td><b>Categories</b></td><td>Product ki kism (Electronics, Fashion, Home)</td><td>Ek category me kai products (1 &rarr; &infin;)</td></tr>
+    <tr><td><b>Products</b></td><td>Har product — naam, price, stock, image</td><td>Har product ek category se juda</td></tr>
+    <tr><td><b>Orders</b></td><td>Customer ka order — naam, address, total, status</td><td>Ek order me kai order-items</td></tr>
+    <tr><td><b>OrderItems</b></td><td>Order ke andar har line (kaunsa product, kitni quantity)</td><td>Order aur Product dono se juda</td></tr>
+  </table>
+
+  <div class="callout note">
+    <b>Zaroori nukta:</b> <code>OrderItems</code> me product ka <b>naam aur price</b>
+    order ke waqt ka copy kar liya jata hai (<code>ProductName</code>, <code>UnitPrice</code>).
+    Kyun? Taake baad me agar product ka price badal jaye, tab bhi purane order ka
+    record sahi rahe. Ye asli e-commerce ka best practice hai.
+  </div>
+</section>
+
+<!-- ============ 6. JOURNEY ============ -->
+<section class="page page-break" id="journey">
+  <h2>6. User Journey — Customer ka Pura Safar</h2>
+  <p>Ye poore project ka <b>dil</b> hai. Ek customer website par aa kar order tak
+  kaise pohanchta hai — step by step neeche flowchart me:</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" font-family="Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="j" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f5c6b"/></marker>
+      </defs>
+      <rect x="0" y="0" width="900" height="620" fill="#f5f8fa"/>
+      <!-- helper node style via rects -->
+      <!-- 1 Home -->
+      <rect x="330" y="20" width="240" height="56" rx="28" fill="#1f5c6b"/>
+      <text x="450" y="46" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Home Page (/)</text>
+      <text x="450" y="64" text-anchor="middle" fill="#cfe4ea" font-size="10.5">Featured products &amp; categories</text>
+      <line x1="450" y1="76" x2="450" y2="108" stroke="#1f5c6b" stroke-width="2" marker-end="url(#j)"/>
+      <!-- 2 Shop -->
+      <rect x="330" y="110" width="240" height="56" rx="10" fill="#fff" stroke="#2a7d92" stroke-width="2"/>
+      <text x="450" y="136" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Shop Page (/Shop)</text>
+      <text x="450" y="154" text-anchor="middle" fill="#5b6b73" font-size="10.5">Filter by category / search</text>
+      <line x1="450" y1="166" x2="450" y2="198" stroke="#1f5c6b" stroke-width="2" marker-end="url(#j)"/>
+      <!-- 3 Details -->
+      <rect x="330" y="200" width="240" height="56" rx="10" fill="#fff" stroke="#2a7d92" stroke-width="2"/>
+      <text x="450" y="226" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Product Details</text>
+      <text x="450" y="244" text-anchor="middle" fill="#5b6b73" font-size="10.5">/Shop/Details/{id}</text>
+      <!-- branch: Add to cart / Buy now -->
+      <line x1="450" y1="256" x2="450" y2="288" stroke="#1f5c6b" stroke-width="2" marker-end="url(#j)"/>
+      <!-- 4 Cart -->
+      <rect x="330" y="290" width="240" height="56" rx="10" fill="#fff" stroke="#c8961a" stroke-width="2"/>
+      <text x="450" y="316" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Cart (/Cart)</text>
+      <text x="450" y="334" text-anchor="middle" fill="#5b6b73" font-size="10.5">Quantity change / remove</text>
+      <line x1="450" y1="346" x2="450" y2="378" stroke="#1f5c6b" stroke-width="2" marker-end="url(#j)"/>
+      <!-- 5 Checkout -->
+      <rect x="330" y="380" width="240" height="56" rx="10" fill="#fff" stroke="#2a7d92" stroke-width="2"/>
+      <text x="450" y="406" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Checkout (/Checkout)</text>
+      <text x="450" y="424" text-anchor="middle" fill="#5b6b73" font-size="10.5">Naam, address, payment</text>
+      <line x1="450" y1="436" x2="450" y2="468" stroke="#1f5c6b" stroke-width="2" marker-end="url(#j)"/>
+      <!-- 6 Place order -->
+      <polygon points="450,470 590,510 450,550 310,510" fill="#fdf6e7" stroke="#c8961a" stroke-width="2"/>
+      <text x="450" y="508" text-anchor="middle" fill="#1f5c6b" font-size="13" font-weight="700">Place Order?</text>
+      <text x="450" y="525" text-anchor="middle" fill="#5b6b73" font-size="10">Form valid ho to</text>
+      <line x1="450" y1="550" x2="450" y2="576" stroke="#1f5c6b" stroke-width="2" marker-end="url(#j)"/>
+      <!-- 7 Success -->
+      <rect x="330" y="578" width="240" height="40" rx="20" fill="#1f7a3d"/>
+      <text x="450" y="603" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Order Success &#10003; (Order #)</text>
+
+      <!-- Buy now shortcut arrow (Details -> Checkout) -->
+      <path d="M570,228 C720,228 720,408 572,408" fill="none" stroke="#c8961a" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#j)"/>
+      <text x="700" y="315" text-anchor="middle" fill="#c8961a" font-size="11" font-weight="700">"Buy Now"</text>
+      <text x="700" y="330" text-anchor="middle" fill="#c8961a" font-size="10">seedha checkout</text>
+
+      <!-- keep shopping arrow (Cart -> Shop) -->
+      <path d="M330,318 C180,318 180,138 328,138" fill="none" stroke="#90a4ae" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#j)"/>
+      <text x="150" y="230" text-anchor="middle" fill="#607d8b" font-size="11">Continue</text>
+      <text x="150" y="245" text-anchor="middle" fill="#607d8b" font-size="11">shopping</text>
+    </svg>
+    <figcaption>Figure 3 — Customer ka shopping flow: Home &rarr; Shop &rarr; Details &rarr; Cart &rarr; Checkout &rarr; Success. ("Buy Now" cart skip kar deta hai.)</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><div class="body"><b>Home:</b> Customer website kholta hai. Usay featured products aur categories nazar aati hain.</div></div>
+  <div class="step"><div class="num">2</div><div class="body"><b>Shop:</b> "Start Shopping" par click. Saare products, category filter aur search bar milta hai.</div></div>
+  <div class="step"><div class="num">3</div><div class="body"><b>Details:</b> Kisi product par click kar ke uski poori detail (price, description, stock) dekhta hai.</div></div>
+  <div class="step"><div class="num">4</div><div class="body"><b>Add to Cart:</b> Product cart me daalta hai. Cart icon par count badh jata hai. (Ya "Buy Now" se seedha checkout.)</div></div>
+  <div class="step"><div class="num">5</div><div class="body"><b>Checkout:</b> Cart theek karne ke baad, naam / phone / address / payment method bharta hai.</div></div>
+  <div class="step"><div class="num">6</div><div class="body"><b>Success:</b> Order ban jata hai, unique Order Number milta hai, aur cart khaali ho jata hai.</div></div>
+</section>
+
+<!-- ============ 7. LIFECYCLE ============ -->
+<section class="page page-break" id="lifecycle">
+  <h2>7. Request Lifecycle — Ek Click Andar Kaise Chalta Hai</h2>
+  <p>Maan lijiye customer <b>Shop page</b> kholta hai. Andar kya kya hota hai, ye ek
+  misaal ke saath samajhte hain:</p>
+
+  <div class="step"><div class="num">1</div><div class="body">Browser <code>/Shop</code> URL bhejta hai.</div></div>
+  <div class="step"><div class="num">2</div><div class="body"><b>Routing</b> decide karta hai: ye kaam <code>ShopController</code> ke <code>Index()</code> ka hai.</div></div>
+  <div class="step"><div class="num">3</div><div class="body">Controller <code>ProductService</code> ko bolta hai: "Products aur categories laa do."</div></div>
+  <div class="step"><div class="num">4</div><div class="body">Service <b>EF Core</b> ke zariye SQLite database se data nikaalti hai.</div></div>
+  <div class="step"><div class="num">5</div><div class="body">Controller data ko ek <b>ViewModel</b> me daal kar <b>View</b> ko deta hai.</div></div>
+  <div class="step"><div class="num">6</div><div class="body">Razor View us data se <b>HTML</b> banata hai aur browser ko wapas bhej deta hai.</div></div>
+
+  <h3>Real code — ShopController ka Index</h3>
+<pre><span class="c">// GET: /Shop?categoryId=1&amp;search=phone</span>
+<span class="k">public async</span> Task&lt;IActionResult&gt; Index(<span class="k">int?</span> categoryId, <span class="k">string?</span> search)
+{
+    <span class="k">var</span> model = <span class="k">new</span> ShopViewModel
+    {
+        Products = <span class="k">await</span> _productService.GetProductsAsync(categoryId, search),
+        Categories = <span class="k">await</span> _productService.GetCategoriesAsync(),
+        SelectedCategoryId = categoryId,
+        SearchTerm = search
+    };
+    <span class="k">return</span> View(model);   <span class="c">// data -&gt; View -&gt; HTML</span>
+}</pre>
+
+  <h3>Service kaise data laati hai (search + filter)</h3>
+<pre><span class="k">public async</span> Task&lt;List&lt;Product&gt;&gt; GetProductsAsync(<span class="k">int?</span> categoryId, <span class="k">string?</span> search)
+{
+    <span class="k">var</span> query = _db.Products.Include(p =&gt; p.Category).AsQueryable();
+
+    <span class="k">if</span> (categoryId.HasValue &amp;&amp; categoryId.Value &gt; 0)          <span class="c">// category filter</span>
+        query = query.Where(p =&gt; p.CategoryId == categoryId.Value);
+
+    <span class="k">if</span> (!string.IsNullOrWhiteSpace(search))                 <span class="c">// naam/description search</span>
+        query = query.Where(p =&gt; p.Name.Contains(search) ||
+                                 p.Description.Contains(search));
+
+    <span class="k">return await</span> query.OrderByDescending(p =&gt; p.CreatedAt).ToListAsync();
+}</pre>
+
+  <div class="callout">
+    <b>Aasan matlab:</b> Controller sirf "poochta" hai, Service "laati" hai, aur
+    View "dikhata" hai. Har koi apna apna kaam karta hai — isi liye code samajhna
+    aur badalna aasan rehta hai.
+  </div>
+</section>
+
+<!-- ============ 8. FEATURES ============ -->
+<section class="page page-break" id="features">
+  <h2>8. Har Feature ki Detail (Page by Page)</h2>
+
+  <h3>&#127968; Home Page &nbsp;<span class="kbd">HomeController &rarr; Index</span></h3>
+  <p>Website ka pehla page. 2 cheezein dikhata hai:</p>
+  <ul>
+    <li><b>Categories</b> — jinpar click kar ke us category ke products dekh sakte hain.</li>
+    <li><b>Featured Products</b> — 4 khaas products (jinka <code>IsFeatured = true</code> hai).</li>
+  </ul>
+
+  <h3>&#128717;&#65039; Shop Page &nbsp;<span class="kbd">ShopController &rarr; Index</span></h3>
+  <ul>
+    <li>Saare products grid me dikhata hai.</li>
+    <li><b>Category filter:</b> URL me <code>?categoryId=1</code> aane par sirf us category ke products.</li>
+    <li><b>Search:</b> Navbar ki search se product ka naam/description dhoondhta hai.</li>
+    <li>Har product card par direct "Add to Cart" (&#128722;) button.</li>
+  </ul>
+
+  <h3>&#128269; Product Details &nbsp;<span class="kbd">ShopController &rarr; Details/{id}</span></h3>
+  <ul>
+    <li>Ek product ki poori info: badi image, price, description, stock.</li>
+    <li>Quantity choose kar ke "Add to Cart" ya "Buy Now".</li>
+    <li>Product na mile to <b>404 Not Found</b> dikhata hai.</li>
+  </ul>
+
+  <h3>&#128722; Cart &nbsp;<span class="kbd">CartController</span></h3>
+  <table>
+    <tr><th>Action</th><th>Kaam</th></tr>
+    <tr><td>Add</td><td>Product cart me daalna (already ho to quantity badhana)</td></tr>
+    <tr><td>Update</td><td>Kisi item ki quantity badalna (0 karo to hat jata hai)</td></tr>
+    <tr><td>Remove</td><td>Ek item cart se nikaalna</td></tr>
+    <tr><td>Clear</td><td>Poora cart khaali karna</td></tr>
+  </table>
+
+  <h3>&#128179; Checkout &nbsp;<span class="kbd">CheckoutController</span></h3>
+  <ul>
+    <li>Customer ki details ka form (naam, email, phone, address, city).</li>
+    <li>Payment method: <b>Cash on Delivery</b> ya <b>Card</b>.</li>
+    <li>Saath me order summary (subtotal + Rs 200 shipping = total).</li>
+    <li>Cart khaali ho to wapas cart page bhej deta hai.</li>
+  </ul>
+
+  <h3>&#9989; Order Success &nbsp;<span class="kbd">OrdersController &rarr; Success</span></h3>
+  <ul>
+    <li>Order confirm hone par thank-you page.</li>
+    <li>Order Number, items aur total dikhata hai.</li>
+  </ul>
+
+  <div class="callout note">
+    <b>Cart badge:</b> Navbar (<code>_Layout</code>) me cart icon par hamesha total
+    items ka number dikhta hai — ye <code>CartService.GetItemCount()</code> se aata hai,
+    is liye har page par live rehta hai.
+  </div>
+</section>
+
+<!-- ============ 9. CART ============ -->
+<section class="page page-break" id="cart">
+  <h2>9. Cart System — Session Me Kaise Store Hota Hai</h2>
+  <p>Is project me cart <b>database me nahi</b>, balke user ke <b>session</b> me store
+  hota hai. Session ka matlab: server par temporarily rakha gaya data jo sirf usi
+  user ke browser se juda hota hai.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="880" height="250" viewBox="0 0 880 250" font-family="Segoe UI, Arial, sans-serif">
+      <defs><marker id="c1" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#546e7a"/></marker></defs>
+      <rect x="0" y="0" width="880" height="250" fill="#f5f8fa"/>
+      <rect x="30" y="95" width="160" height="60" rx="10" fill="#1f5c6b"/>
+      <text x="110" y="122" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">User clicks</text>
+      <text x="110" y="140" text-anchor="middle" fill="#cfe4ea" font-size="10.5">"Add to Cart"</text>
+      <rect x="250" y="95" width="170" height="60" rx="10" fill="#fff" stroke="#2a7d92" stroke-width="2"/>
+      <text x="335" y="120" text-anchor="middle" fill="#1f5c6b" font-size="12.5" font-weight="700">CartService</text>
+      <text x="335" y="138" text-anchor="middle" fill="#5b6b73" font-size="10">AddToCart(product)</text>
+      <rect x="480" y="95" width="180" height="60" rx="10" fill="#fff" stroke="#c8961a" stroke-width="2"/>
+      <text x="570" y="120" text-anchor="middle" fill="#1f5c6b" font-size="12.5" font-weight="700">JSON banao</text>
+      <text x="570" y="138" text-anchor="middle" fill="#5b6b73" font-size="10">List&lt;CartItem&gt; -&gt; text</text>
+      <rect x="710" y="95" width="150" height="60" rx="10" fill="#37474f"/>
+      <text x="785" y="120" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Session</text>
+      <text x="785" y="138" text-anchor="middle" fill="#cfd8dc" font-size="10">key = "Cart"</text>
+      <line x1="190" y1="125" x2="248" y2="125" stroke="#546e7a" stroke-width="2" marker-end="url(#c1)"/>
+      <line x1="420" y1="125" x2="478" y2="125" stroke="#546e7a" stroke-width="2" marker-end="url(#c1)"/>
+      <line x1="660" y1="125" x2="708" y2="125" stroke="#546e7a" stroke-width="2" marker-end="url(#c1)"/>
+      <text x="440" y="40" text-anchor="middle" fill="#1f5c6b" font-size="14" font-weight="700">Cart save hone ka tareeqa</text>
+      <text x="440" y="210" text-anchor="middle" fill="#5b6b73" font-size="11">Cart padhte waqt: Session se JSON &rarr; wapas List&lt;CartItem&gt; me badal lete hain.</text>
+    </svg>
+    <figcaption>Figure 4 — Cart ka data JSON bana kar session me rakha jata hai.</figcaption>
+  </figure>
+
+  <p>Cart ki har line <code>CartItem</code> hoti hai (ProductId, Name, Price, Quantity).
+  Poora cart ek <b>JSON text</b> ban kar session me <code>"Cart"</code> key par save hota hai:</p>
+<pre><span class="k">private</span> List&lt;CartItem&gt; LoadItems()
+{
+    <span class="k">var</span> json = Session.GetString(<span class="s">"Cart"</span>);
+    <span class="k">return</span> string.IsNullOrEmpty(json)
+        ? <span class="k">new</span> List&lt;CartItem&gt;()
+        : JsonSerializer.Deserialize&lt;List&lt;CartItem&gt;&gt;(json);   <span class="c">// text -&gt; objects</span>
+}
+
+<span class="k">private void</span> SaveItems(List&lt;CartItem&gt; items) =&gt;
+    Session.SetString(<span class="s">"Cart"</span>, JsonSerializer.Serialize(items)); <span class="c">// objects -&gt; text</span></pre>
+
+  <div class="callout">
+    <b>Faida:</b> Login ke baghair bhi cart chalta hai. <br/>
+    <b>Dhyan:</b> Session limited waqt (yahan 2 ghante) tak rehta hai, aur browser/
+    session close hone par cart chala jata hai — kyunki wo database me save nahi hota.
+  </div>
+
+  <h3>Cart ka total kaise banta hai?</h3>
+  <p><code>CartViewModel</code> khud hisaab lagata hai:</p>
+  <table>
+    <tr><th>Cheez</th><th>Formula</th></tr>
+    <tr><td>LineTotal</td><td>Price &times; Quantity (har item ka)</td></tr>
+    <tr><td>Subtotal</td><td>Saare items ke LineTotal ka jama</td></tr>
+    <tr><td>ShippingFee</td><td>Rs 200 (agar cart khaali na ho)</td></tr>
+    <tr><td>Total</td><td>Subtotal + ShippingFee</td></tr>
+  </table>
+</section>
+
+<!-- ============ 10. ORDER ============ -->
+<section class="page page-break" id="order">
+  <h2>10. Order Placement — Checkout ka Andar ka Kaam</h2>
+  <p>Jab customer "Place Order" dabata hai, tab ye 6 kaam hote hain:</p>
+
+  <div class="step"><div class="num">1</div><div class="body"><b>Cart check:</b> Agar cart khaali hai to wapas cart page. Warna aage.</div></div>
+  <div class="step"><div class="num">2</div><div class="body"><b>Form validation:</b> Naam, email, phone, address sahi bhare hain ya nahi (<code>ModelState.IsValid</code>). Galat ho to error dikhata hai.</div></div>
+  <div class="step"><div class="num">3</div><div class="body"><b>Order banana:</b> <code>OrderService.CreateOrderAsync()</code> ek naya <code>Order</code> + uske <code>OrderItems</code> banata hai.</div></div>
+  <div class="step"><div class="num">4</div><div class="body"><b>Stock kam karna:</b> Har khareede product ka stock quantity ke hisaab se ghata deta hai.</div></div>
+  <div class="step"><div class="num">5</div><div class="body"><b>Save + Order Number:</b> Database me save hota hai aur unique order number banta hai, jaise <code>ORD-20260722-AB12</code>.</div></div>
+  <div class="step"><div class="num">6</div><div class="body"><b>Cart clear + Success:</b> Cart khaali ho jata hai aur customer Success page par pohanch jata hai.</div></div>
+
+  <h3>Order banane ka core code</h3>
+<pre><span class="k">public async</span> Task&lt;Order&gt; CreateOrderAsync(CheckoutViewModel checkout, CartViewModel cart)
+{
+    <span class="k">var</span> order = <span class="k">new</span> Order
+    {
+        OrderNumber = GenerateOrderNumber(),          <span class="c">// ORD-yyyyMMdd-XXXX</span>
+        CustomerName = checkout.CustomerName,
+        ShippingAddress = checkout.ShippingAddress,
+        TotalAmount = cart.Total,
+        Status = checkout.PaymentMethod == PaymentMethod.Card
+                    ? OrderStatus.Paid                 <span class="c">// Card = paid</span>
+                    : OrderStatus.Pending,             <span class="c">// COD  = pending</span>
+        Items = cart.Items.Select(i =&gt; <span class="k">new</span> OrderItem
+        {
+            ProductId = i.ProductId, ProductName = i.Name,
+            UnitPrice = i.Price, Quantity = i.Quantity   <span class="c">// price ka snapshot</span>
+        }).ToList()
+    };
+
+    <span class="k">foreach</span> (<span class="k">var</span> item <span class="k">in</span> order.Items)          <span class="c">// stock kam karo</span>
+    {
+        <span class="k">var</span> product = <span class="k">await</span> _db.Products.FindAsync(item.ProductId);
+        <span class="k">if</span> (product != <span class="k">null</span>)
+            product.Stock = Math.Max(0, product.Stock - item.Quantity);
+    }
+
+    _db.Orders.Add(order);
+    <span class="k">await</span> _db.SaveChangesAsync();     <span class="c">// sab kuch ek saath save</span>
+    <span class="k">return</span> order;
+}</pre>
+
+  <div class="callout note">
+    <b>Payment ka rule:</b> Card se order = status <b>Paid</b>, Cash on Delivery =
+    status <b>Pending</b>. (Ye demo hai — asli payment gateway abhi nahi laga.)
+  </div>
+</section>
+
+<!-- ============ 11. STARTUP ============ -->
+<section class="page page-break" id="startup">
+  <h2>11. App Startup &amp; Data Seeding</h2>
+  <p><code>Program.cs</code> app ka starting point hai. Yahan sab kuch "set" hota hai
+  app chalne se pehle:</p>
+
+  <div class="grid2">
+    <div class="card"><h4>1. Services register</h4><p>MVC, Database (SQLite), Session, aur apni services (Product/Cart/Order) ko "register" karta hai taake baad me inhe use kiya ja sake.</p></div>
+    <div class="card"><h4>2. Middleware pipeline</h4><p>HTTPS redirect, static files, routing, session — ye tayy karta hai request ke saath step by step kya hoga.</p></div>
+    <div class="card"><h4>3. Default route</h4><p><code>{controller=Home}/{action=Index}/{id?}</code> — is liye khaali URL par Home page khulta hai.</p></div>
+    <div class="card"><h4>4. Auto migrate + seed</h4><p>App start hote hi database ban jata hai aur pehli dafa demo products/categories daal deta hai.</p></div>
+  </div>
+
+  <h3>Seeding — demo data</h3>
+  <p><code>DbSeeder</code> pehli baar 3 categories aur 9 products daal deta hai (agar
+  pehle se products maujood na hon). Is liye project chalte hi store bhara hua milta
+  hai — manually kuch add karne ki zaroorat nahi.</p>
+  <table>
+    <tr><th>Category</th><th>Misaal Products</th></tr>
+    <tr><td>Electronics</td><td>Wireless Headphones, Smart Watch, Bluetooth Speaker</td></tr>
+    <tr><td>Fashion</td><td>Cotton T-Shirt, Denim Jacket, Leather Wallet</td></tr>
+    <tr><td>Home &amp; Living</td><td>Ceramic Mug Set, Table Lamp, Throw Pillow</td></tr>
+  </table>
+
+<pre><span class="c">// Program.cs - app start hote hi</span>
+<span class="k">using</span> (<span class="k">var</span> scope = app.Services.CreateScope())
+{
+    <span class="k">var</span> context = scope.ServiceProvider.GetRequiredService&lt;ApplicationDbContext&gt;();
+    <span class="k">await</span> DbSeeder.SeedAsync(context);   <span class="c">// migrate + demo data</span>
+}</pre>
+</section>
+
+<!-- ============ 12. RUN ============ -->
+<section class="page page-break" id="run">
+  <h2>12. Project Kaise Chalayein (How to Run)</h2>
+  <p>Bohot aasan — sirf .NET 8 SDK install hona chahiye:</p>
+  <div class="step"><div class="num">1</div><div class="body">Terminal me project folder kholein.</div></div>
+  <div class="step"><div class="num">2</div><div class="body">Command chalayein: <code>dotnet run</code></div></div>
+  <div class="step"><div class="num">3</div><div class="body">Browser me diya gaya URL kholein (jaise <code>https://localhost:xxxx</code>).</div></div>
+  <div class="step"><div class="num">4</div><div class="body">Database aur demo products khud ban jayenge — shopping shuru!</div></div>
+
+  <div class="callout">
+    <b>Zaroori:</b> Pehli dafa chalne par database file khud ban jaati hai
+    (SQLite). Alag se koi database server install karne ki zaroorat nahi.
+  </div>
+
+  <h3>Aakhri Khulasa (Summary)</h3>
+  <p>ShopEase ek saaf-suthra, layer-based ASP.NET Core MVC e-commerce demo hai:</p>
+  <ul>
+    <li><b>Controllers</b> requests handle karte hain.</li>
+    <li><b>Services</b> asli logic sambhalti hain (products, cart, orders).</li>
+    <li><b>EF Core + SQLite</b> data store karta hai.</li>
+    <li><b>Session</b> me cart, aur <b>Views</b> (Razor + Bootstrap) sundar UI dikhate hain.</li>
+    <li>Pura flow: <b>Home &rarr; Shop &rarr; Details &rarr; Cart &rarr; Checkout &rarr; Order Success.</b></li>
+  </ul>
+
+  <p class="center" style="margin-top:40px; color:#90a4ae; font-size:12px;">
+    &mdash; End of Documentation &mdash;
+  </p>
+</section>
+
+</body>
+</html>

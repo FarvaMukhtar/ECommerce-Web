@@ -1,0 +1,63 @@
+@model List<CustomerSummary>
+@{
+    ViewData["Title"] = "Customers";
+    var search = ViewBag.Search as string;
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <input name="search" value="@search" class="form-control" placeholder="Search name, email or phone..." />
+            </div>
+            <div class="col-md-6">
+                <button class="btn btn-admin"><i class="bi bi-search"></i> Search</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Last Order</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Any())
+            {
+                foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Name<br /><span class="text-muted small">@c.Email</span></td>
+                        <td>@c.Phone</td>
+                        <td>@(string.IsNullOrEmpty(c.City) ? "-" : c.City)</td>
+                        <td><span class="badge bg-secondary">@c.OrderCount</span></td>
+                        <td class="fw-semibold">Rs @c.TotalSpent.ToString("N0")</td>
+                        <td class="small text-muted">@c.LastOrderDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-email="@c.Email" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Orders
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">No customers found.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="text-muted small mt-2">@Model.Count customer(s)</p>

@@ -14,5 +14,11 @@ namespace ECommerce_Web.Services.Interfaces
         void RemoveItem(int productId);
         void Clear();
         int GetItemCount();
+
+        /// <summary>
+        /// Marks the current session's persisted cart as checked out and records
+        /// the customer name, so the admin panel can see it converted into an order.
+        /// </summary>
+        void MarkCheckedOut(string customerName);
     }
 }
