@@ -17,8 +17,12 @@ namespace ECommerce_Web.Models.ViewModels
         public string Sort { get; set; } = "featured";
         public string ViewMode { get; set; } = "grid";
 
+        /// <summary>All categories flattened (main categories + their subcategories).</summary>
+        public IEnumerable<Category> AllCategoriesFlat =>
+            Categories.SelectMany(c => new[] { c }.Concat(c.SubCategories));
+
         public IEnumerable<Category> SelectedCategories =>
-            Categories.Where(c => SelectedCategoryIds.Contains(c.Id));
+            AllCategoriesFlat.Where(c => SelectedCategoryIds.Contains(c.Id));
 
         public bool HasActiveFilters =>
             SelectedCategoryIds.Count > 0 ||

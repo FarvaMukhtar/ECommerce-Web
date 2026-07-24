@@ -17,6 +17,11 @@ namespace ECommerce_Web.Services.Interfaces
         Task<List<Product>> GetFeaturedAsync(int count = 4);
         Task<List<Category>> GetCategoriesAsync();
 
+        /// <summary>
+        /// Returns main (top-level) categories with their subcategories loaded.
+        /// </summary>
+        Task<List<Category>> GetCategoryTreeAsync();
+
         // Admin CRUD
         Task<List<Product>> GetAllAsync();
         Task CreateAsync(Product product);

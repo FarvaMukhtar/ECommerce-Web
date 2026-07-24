@@ -1,7 +1,7 @@
 @model Product
 @{
     ViewData["Title"] = "Edit Product";
-    var categories = ViewBag.Categories as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+    var categories = ViewBag.Categories as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
 }
 
 <div class="mb-3">

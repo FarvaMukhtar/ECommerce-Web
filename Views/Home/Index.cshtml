@@ -6,8 +6,8 @@
 <div class="container mt-4">
     <!-- Hero -->
     <div class="hero text-center mb-5">
-        <h1 class="display-4">Welcome to ShopEase</h1>
-        <p class="lead mb-4">Discover quality products at unbeatable prices. Shop electronics, fashion &amp; home essentials.</p>
+        <h1 class="display-4">Welcome to Mashion Farva</h1>
+        <p class="lead mb-4">Curated, quality products delivered with care. Discover timeless style at unbeatable prices.</p>
         <a asp-controller="Shop" asp-action="Index" class="btn btn-light btn-lg px-4 w-100 w-sm-auto">
             <i class="bi bi-bag me-1"></i> Start Shopping
         </a>
@@ -15,17 +15,33 @@
 
     <!-- Categories -->
     <h3 class="mb-3">Shop by Category</h3>
-    <div class="row g-3 mb-5">
+    <div class="row g-4 mb-5">
         @foreach (var category in Model.Categories)
         {
-            <div class="col-6 col-md-4">
-                <a class="text-decoration-none" asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@category.Id">
-                    <div class="category-card text-center p-4">
-                        <i class="bi bi-grid-1x2-fill"></i>
-                        <h6 class="mt-2 mb-1 text-dark">@category.Name</h6>
-                        <small class="text-muted">@category.Description</small>
+            var icon = category.Name.Contains("Jewel", StringComparison.OrdinalIgnoreCase)
+                ? "bi-gem"
+                : "bi-bag-heart-fill";
+            <div class="col-12 col-md-6">
+                <div class="category-card p-4 h-100">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <i class="bi @icon"></i>
+                        <div>
+                            <a class="text-decoration-none" asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@category.Id">
+                                <h5 class="mb-0 text-dark">@category.Name</h5>
+                            </a>
+                            <small class="text-muted">@category.Description</small>
+                        </div>
                     </div>
-                </a>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var sub in category.SubCategories)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary category-pill"
+                               asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@sub.Id">
+                                @sub.Name
+                            </a>
+                        }
+                    </div>
+                </div>
             </div>
         }
     </div>

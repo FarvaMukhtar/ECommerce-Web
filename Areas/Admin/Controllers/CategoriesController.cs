@@ -1,6 +1,7 @@
 using ECommerce_Web.Models.Entities;
 using ECommerce_Web.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ECommerce_Web.Areas.Admin.Controllers
 {
@@ -21,14 +22,22 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         }
 
         // GET: /Admin/Categories/Create
-        public IActionResult Create() => View(new Category());
+        public async Task<IActionResult> Create()
+        {
+            await PopulateParentsAsync();
+            return View(new Category());
+        }
 
         // POST: /Admin/Categories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Category category)
         {
-            if (!ModelState.IsValid) return View(category);
+            if (!ModelState.IsValid)
+            {
+                await PopulateParentsAsync(selectedId: category.ParentId);
+                return View(category);
+            }
 
             await _categoryService.CreateAsync(category);
             TempData["AdminMessage"] = $"Category \"{category.Name}\" created.";
@@ -40,6 +49,7 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         {
             var category = await _categoryService.GetByIdAsync(id);
             if (category == null) return NotFound();
+            await PopulateParentsAsync(excludeId: id, selectedId: category.ParentId);
             return View(category);
         }
 
@@ -48,11 +58,26 @@ namespace ECommerce_Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Category category)
         {
-            if (!ModelState.IsValid) return View(category);
+            if (!ModelState.IsValid)
+            {
+                await PopulateParentsAsync(excludeId: category.Id, selectedId: category.ParentId);
+                return View(category);
+            }
 
             await _categoryService.UpdateAsync(category);
             TempData["AdminMessage"] = $"Category \"{category.Name}\" updated.";
             return RedirectToAction(nameof(Index));
+        }
+
+        // Provides the list of possible parent (main) categories for the dropdown.
+        private async Task PopulateParentsAsync(int? excludeId = null, int? selectedId = null)
+        {
+            var mains = (await _categoryService.GetAllAsync())
+                .Where(c => c.ParentId == null && c.Id != excludeId)
+                .OrderBy(c => c.Name)
+                .ToList();
+
+            ViewBag.ParentCategories = new SelectList(mains, "Id", "Name", selectedId);
         }
 
         // POST: /Admin/Categories/Delete/5

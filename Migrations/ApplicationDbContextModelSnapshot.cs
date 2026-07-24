@@ -93,7 +93,12 @@ namespace ECommerce_Web.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
 
                     b.ToTable("Categories");
                 });
@@ -352,6 +357,16 @@ namespace ECommerce_Web.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.Category", b =>
+                {
+                    b.HasOne("ECommerce_Web.Models.Entities.Category", "Parent")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Parent");
+                });
+
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Cart", b =>
                 {
                     b.Navigation("Lines");
@@ -360,6 +375,8 @@ namespace ECommerce_Web.Migrations
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Category", b =>
                 {
                     b.Navigation("Products");
+
+                    b.Navigation("SubCategories");
                 });
 
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Order", b =>

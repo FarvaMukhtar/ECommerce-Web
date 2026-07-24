@@ -34,7 +34,11 @@ namespace ECommerce_Web.Services
                 .ToList();
 
             if (selectedCategoryIds is { Count: > 0 })
-                query = query.Where(p => selectedCategoryIds.Contains(p.CategoryId));
+            {
+                // Selecting a main category should also include products in its subcategories.
+                var expandedIds = await ExpandCategoryIdsAsync(selectedCategoryIds);
+                query = query.Where(p => expandedIds.Contains(p.CategoryId));
+            }
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -79,7 +83,10 @@ namespace ECommerce_Web.Services
                 .ToList();
 
             if (selectedCategoryIds is { Count: > 0 })
-                query = query.Where(p => selectedCategoryIds.Contains(p.CategoryId));
+            {
+                var expandedIds = await ExpandCategoryIdsAsync(selectedCategoryIds);
+                query = query.Where(p => expandedIds.Contains(p.CategoryId));
+            }
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -113,6 +120,29 @@ namespace ECommerce_Web.Services
         public async Task<List<Category>> GetCategoriesAsync()
         {
             return await _db.Categories.OrderBy(c => c.Name).ToListAsync();
+        }
+
+        public async Task<List<Category>> GetCategoryTreeAsync()
+        {
+            return await _db.Categories
+                .Where(c => c.ParentId == null)
+                .Include(c => c.SubCategories.OrderBy(s => s.Name))
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Given selected category ids, adds the ids of any subcategories that belong
+        /// to a selected main category, so filtering by a parent includes its children.
+        /// </summary>
+        private async Task<List<int>> ExpandCategoryIdsAsync(IReadOnlyList<int> selectedIds)
+        {
+            var childIds = await _db.Categories
+                .Where(c => c.ParentId != null && selectedIds.Contains(c.ParentId.Value))
+                .Select(c => c.Id)
+                .ToListAsync();
+
+            return selectedIds.Concat(childIds).Distinct().ToList();
         }
 
         // ---------- Admin CRUD ----------

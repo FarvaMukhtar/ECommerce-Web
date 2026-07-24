@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "FAQs";
+}
+
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Frequently Asked Questions</h1>
+        <p class="text-muted col-lg-8 mx-auto">
+            Everything you need to know about ordering, shipping and returns at Mashion Farva.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item mb-3 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            How do I place an order?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Browse the shop, add items to your cart and proceed to checkout. Fill in your
+                            delivery details and confirm — that's it! You'll receive an order confirmation.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item mb-3 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            What payment methods do you accept?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            We currently support Cash on Delivery. Additional online payment options
+                            will be added soon.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item mb-3 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            How long does delivery take?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Orders are typically delivered within 3–5 business days depending on your
+                            location. You'll be able to track your order status once it ships.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item mb-3 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            Can I return or exchange a product?
+                        </button>
+                    </h2>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Yes. You can request a return or exchange within 7 days of delivery for
+                            unused items in their original packaging. See our
+                            <a asp-controller="Home" asp-action="Returns">Returns &amp; Refunds</a> policy for details.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item mb-3 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            How can I contact customer support?
+                        </button>
+                    </h2>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Reach us any time via our <a asp-controller="Home" asp-action="Contact">Contact Us</a> page,
+                            by phone at +92 308 9445652, or email farvamukhtar432@gmail.com.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

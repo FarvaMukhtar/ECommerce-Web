@@ -158,8 +158,33 @@ namespace ECommerce_Web.Areas.Admin.Controllers
 
         private async Task PopulateCategoriesAsync(int? selectedId = null)
         {
-            var categories = await _categoryService.GetAllAsync();
-            ViewBag.Categories = new SelectList(categories, "Id", "Name", selectedId);
+            var tree = await _productService.GetCategoryTreeAsync();
+            var items = new List<SelectListItem>();
+
+            foreach (var main in tree)
+            {
+                var group = new SelectListGroup { Name = main.Name };
+                items.Add(new SelectListItem
+                {
+                    Value = main.Id.ToString(),
+                    Text = $"{main.Name} (general)",
+                    Group = group,
+                    Selected = selectedId == main.Id
+                });
+
+                foreach (var sub in main.SubCategories)
+                {
+                    items.Add(new SelectListItem
+                    {
+                        Value = sub.Id.ToString(),
+                        Text = sub.Name,
+                        Group = group,
+                        Selected = selectedId == sub.Id
+                    });
+                }
+            }
+
+            ViewBag.Categories = items;
         }
 
         private void ValidateMediaFiles(IEnumerable<IFormFile> files)

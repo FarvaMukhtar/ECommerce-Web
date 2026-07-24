@@ -133,13 +133,28 @@
                         </div>
                         @foreach (var category in Model.Categories)
                         {
-                            <div class="form-check mb-2">
+                            <div class="form-check mb-1">
                                 <input class="form-check-input filter-auto filter-category" type="checkbox"
                                        name="categoryIds"
                                        value="@category.Id" id="category-@category.Id"
                                        checked="@Model.SelectedCategoryIds.Contains(category.Id)" />
-                                <label class="form-check-label" for="category-@category.Id">@category.Name</label>
+                                <label class="form-check-label fw-semibold" for="category-@category.Id">@category.Name</label>
                             </div>
+                            @if (category.SubCategories.Any())
+                            {
+                                <div class="ms-3 mb-2">
+                                    @foreach (var sub in category.SubCategories)
+                                    {
+                                        <div class="form-check mb-1">
+                                            <input class="form-check-input filter-auto filter-category" type="checkbox"
+                                                   name="categoryIds"
+                                                   value="@sub.Id" id="category-@sub.Id"
+                                                   checked="@Model.SelectedCategoryIds.Contains(sub.Id)" />
+                                            <label class="form-check-label" for="category-@sub.Id">@sub.Name</label>
+                                        </div>
+                                    }
+                                </div>
+                            }
                         }
                     </div>
                 </form>

@@ -15,6 +15,7 @@
             <thead>
                 <tr>
                     <th>Name</th>
+                    <th>Type</th>
                     <th>Description</th>
                     <th>Products</th>
                     <th class="text-end">Actions</th>
@@ -23,10 +24,26 @@
             <tbody>
             @if (Model.Any())
             {
-                foreach (var c in Model)
+                foreach (var c in Model.OrderBy(x => x.Parent != null ? x.Parent.Name : x.Name).ThenBy(x => x.ParentId != null).ThenBy(x => x.Name))
                 {
                     <tr>
-                        <td class="fw-semibold">@c.Name</td>
+                        <td class="fw-semibold">
+                            @if (c.ParentId != null)
+                            {
+                                <span class="text-muted">↳ </span>
+                            }
+                            @c.Name
+                        </td>
+                        <td>
+                            @if (c.ParentId == null)
+                            {
+                                <span class="badge bg-dark">Main</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Sub of @c.Parent?.Name</span>
+                            }
+                        </td>
                         <td class="text-muted">@(string.IsNullOrEmpty(c.Description) ? "-" : c.Description)</td>
                         <td><span class="badge bg-secondary">@c.Products.Count</span></td>
                         <td class="text-end">
@@ -42,7 +59,7 @@
             }
             else
             {
-                <tr><td colspan="4" class="text-center text-muted py-4">No categories yet.</td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-4">No categories yet.</td></tr>
             }
             </tbody>
         </table>

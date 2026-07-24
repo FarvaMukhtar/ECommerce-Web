@@ -16,6 +16,19 @@ namespace ECommerce_Web.Models.Entities
         [StringLength(500)]
         public string? Description { get; set; }
 
+        /// <summary>
+        /// Optional parent category. Top-level (main) categories have no parent;
+        /// subcategories point to their main category.
+        /// </summary>
+        public int? ParentId { get; set; }
+        public Category? Parent { get; set; }
+
+        /// <summary>Child subcategories that belong under this category.</summary>
+        public ICollection<Category> SubCategories { get; set; } = new List<Category>();
+
+        /// <summary>True when this is a main (top-level) category.</summary>
+        public bool IsMainCategory => ParentId == null;
+
         // Navigation
         public ICollection<Product> Products { get; set; } = new List<Product>();
     }

@@ -49,7 +49,7 @@ namespace ECommerce_Web.Controllers
             {
                 Products = await _productService.GetProductsAsync(
                     selectedCategoryIds, search, minPrice, maxPrice, inStock, outOfStock, sort),
-                Categories = await _productService.GetCategoriesAsync(),
+                Categories = await _productService.GetCategoryTreeAsync(),
                 SelectedCategoryIds = selectedCategoryIds,
                 SearchTerm = search,
                 MinPrice = minPrice,

@@ -20,6 +20,14 @@
                 <span asp-validation-for="Name" class="text-danger small"></span>
             </div>
             <div class="mb-3">
+                <label asp-for="ParentId" class="form-label">Parent category</label>
+                <select asp-for="ParentId" asp-items="ViewBag.ParentCategories" class="form-select">
+                    <option value="">-- None (main category) --</option>
+                </select>
+                <div class="form-text">Leave empty for a main category, or pick a parent to make it a subcategory.</div>
+                <span asp-validation-for="ParentId" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
                 <label asp-for="Description" class="form-label"></label>
                 <textarea asp-for="Description" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Description" class="text-danger small"></span>

@@ -20,12 +20,39 @@ namespace ECommerce_Web.Controllers
             var model = new HomeViewModel
             {
                 FeaturedProducts = await _productService.GetFeaturedAsync(4),
-                Categories = await _productService.GetCategoriesAsync()
+                Categories = await _productService.GetCategoryTreeAsync()
             };
             return View(model);
         }
 
         public IActionResult Privacy() => View();
+
+        public IActionResult About() => View();
+
+        public IActionResult Faq() => View();
+
+        public IActionResult Shipping() => View();
+
+        public IActionResult Returns() => View();
+
+        [HttpGet]
+        public IActionResult Contact() => View();
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Contact(string name, string email, string message)
+        {
+            if (string.IsNullOrWhiteSpace(name) ||
+                string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(message))
+            {
+                TempData["ContactError"] = "Please fill in your name, email and message.";
+                return View();
+            }
+
+            TempData["ContactSuccess"] = "Thank you for reaching out! We'll get back to you soon.";
+            return RedirectToAction(nameof(Contact));
+        }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
