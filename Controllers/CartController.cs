@@ -20,6 +20,27 @@ namespace ECommerce_Web.Controllers
             return View(_cartService.GetCart());
         }
 
+        // GET: /Cart/Drawer — HTML fragment for the sidebar
+        [HttpGet]
+        public IActionResult Drawer()
+        {
+            return PartialView("_CartDrawer", _cartService.GetCart());
+        }
+
+        // GET: /Cart/Summary — badge count + totals for AJAX
+        [HttpGet]
+        public IActionResult Summary()
+        {
+            var cart = _cartService.GetCart();
+            return Json(new
+            {
+                itemCount = cart.TotalQuantity,
+                subtotal = cart.Subtotal,
+                shipping = cart.ShippingFee,
+                total = cart.Total
+            });
+        }
+
         // POST: /Cart/Add
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -35,7 +56,17 @@ namespace ECommerce_Web.Controllers
                 return RedirectToAction("Index", "Checkout");
 
             TempData["CartMessage"] = $"\"{product.Name}\" added to your cart.";
-            return RedirectToAction(nameof(Index));
+            TempData["OpenCartSidebar"] = "1";
+
+            var referer = Request.Headers.Referer.ToString();
+            if (!string.IsNullOrWhiteSpace(referer) && Uri.TryCreate(referer, UriKind.Absolute, out var uri))
+            {
+                var local = uri.PathAndQuery;
+                if (!string.IsNullOrEmpty(local) && !local.StartsWith("/Cart", StringComparison.OrdinalIgnoreCase))
+                    return Redirect(local);
+            }
+
+            return RedirectToAction("Index", "Shop");
         }
 
         // POST: /Cart/Update
@@ -47,6 +78,15 @@ namespace ECommerce_Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // POST: /Cart/UpdateAjax — used by sidebar +/- controls
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateAjax(int productId, int quantity)
+        {
+            _cartService.UpdateQuantity(productId, quantity);
+            return PartialView("_CartDrawer", _cartService.GetCart());
+        }
+
         // POST: /Cart/Remove
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -54,6 +94,15 @@ namespace ECommerce_Web.Controllers
         {
             _cartService.RemoveItem(productId);
             return RedirectToAction(nameof(Index));
+        }
+
+        // POST: /Cart/RemoveAjax — used by sidebar Remove link
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult RemoveAjax(int productId)
+        {
+            _cartService.RemoveItem(productId);
+            return PartialView("_CartDrawer", _cartService.GetCart());
         }
 
         // POST: /Cart/Clear

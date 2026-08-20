@@ -8,12 +8,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Login - ShopEase</title>
+    <title>Admin Login - Mashion Farva</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <style>
         body {
-            background:linear-gradient(160deg,#1f5c6b 0%, #123b45 100%);
+            background:linear-gradient(160deg,#34313b 0%, #201e26 100%);
             min-height:100vh;
             display:flex;
             align-items:center;
@@ -21,16 +25,28 @@
             padding:16px;
             margin:0;
         }
-        .login-card { max-width:400px; width:100%; margin:0; border:none; border-radius:16px; box-shadow:0 10px 40px rgba(0,0,0,.25); }
-        .login-head { background:#1f5c6b; color:#fff; border-radius:16px 16px 0 0; padding:26px; text-align:center; }
+        .login-card { max-width:400px; width:100%; margin:0; border:1px solid rgba(201,162,75,.30); border-radius:18px; box-shadow:0 22px 60px rgba(0,0,0,.55); overflow:hidden; }
+        .login-head { background:linear-gradient(160deg,#1c1523 0%, #2a2030 100%); color:#fff; padding:28px 26px 22px; text-align:center; border-bottom:2px solid var(--gold); }
+        .login-head .brand-editorial { display:flex; }
+        .admin-tag { display:block; margin-top:8px; font-family:'Poppins',sans-serif; font-size:.6rem; letter-spacing:4px; text-transform:uppercase; color:var(--gold); }
+        .login-card .input-group-text { background:var(--brand-soft); color:var(--brand); border-color:#eadfe3; }
+        .btn-admin-brand { background:var(--brand); color:#fff; border:none; }
+        .btn-admin-brand:hover, .btn-admin-brand:focus { background:var(--brand-dark); color:#fff; }
     </style>
 </head>
 <body>
     <div class="login-card card">
         <div class="login-head">
-            <i class="bi bi-shield-lock" style="font-size:38px;"></i>
-            <h4 class="mt-2 mb-0">ShopEase Admin</h4>
-            <small class="text-white-50">Sign in to manage your store</small>
+            <span class="brand-editorial" aria-label="Mashion Farva Admin">
+                <span class="brand-kicker">Mashion</span>
+                <span class="brand-hero">
+                    <span class="brand-hero-bg" aria-hidden="true">F</span>
+                    <span class="brand-hero-word">FARVA</span>
+                </span>
+                <span class="brand-underline"></span>
+            </span>
+            <span class="admin-tag">Admin Panel</span>
+            <small class="text-white-50 d-block mt-2">Sign in to manage your store</small>
         </div>
         <div class="card-body p-4">
             <form asp-area="Admin" asp-controller="Account" asp-action="Login" method="post">
@@ -55,7 +71,7 @@
                     <span asp-validation-for="Password" class="text-danger small"></span>
                 </div>
 
-                <button type="submit" class="btn w-100 text-white" style="background:#1f5c6b;">
+                <button type="submit" class="btn btn-admin-brand w-100">
                     <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
                 </button>
             </form>

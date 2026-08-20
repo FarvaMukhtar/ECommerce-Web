@@ -147,7 +147,8 @@
   </div>
   <div class="foot">
     Project Workflow Guide &nbsp;&bull;&nbsp; Easy Explanation with Diagrams<br/>
-    Prepared for developers &amp; reviewers
+    Prepared for developers &amp; reviewers<br/>
+    Updated: 30 Jul 2026 — Customer Reviews UI, review popup detail, guest reviews
   </div>
 </section>
 
@@ -169,6 +170,7 @@
     <li><a href="#admin">12. Admin Panel — login aur store management</a></li>
     <li><a href="#run">13. Project kaise Chalayein (How to Run)</a></li>
     <li><a href="#sqlserver"><b style="color:#8a6500;">&#9888; 14. Future: SQLite &rarr; SQL Server (SSMS) — migrations / delete files (HIGHLIGHTED)</b></a></li>
+    <li><a href="#mods"><b style="color:#176b3a;">&#10003; 15. Recent Modifications — Cart Sidebar, Email, Secrets, Customer Reviews</b></a></li>
   </ol>
 </section>
 
@@ -197,6 +199,7 @@
         <li>Shop page par saare products dekhna</li>
         <li>Category se filter &amp; naam se <b>search</b></li>
         <li>Product ki poori detail dekhna</li>
+        <li><b>Customer Reviews</b> dekhna / likhna (login optional)</li>
         <li>Cart me add / quantity change / remove</li>
         <li>Checkout form bhar kar order dena</li>
         <li>Order confirmation (order number ke saath)</li>
@@ -332,21 +335,23 @@
 ECommerce Web/
 &#9500;&#9472; <span class="k">Controllers/</span>            <span class="c"># Traffic police - requests handle karte hain</span>
 &#9474;   &#9500;&#9472; HomeController.cs      <span class="c"># Home page</span>
-&#9474;   &#9500;&#9472; ShopController.cs      <span class="c"># Product list + details</span>
+&#9474;   &#9500;&#9472; ShopController.cs      <span class="c"># Product list + details + reviews</span>
 &#9474;   &#9500;&#9472; CartController.cs      <span class="c"># Add/update/remove cart</span>
 &#9474;   &#9500;&#9472; CheckoutController.cs  <span class="c"># Checkout form + order place</span>
 &#9474;   &#9492;&#9472; OrdersController.cs    <span class="c"># Order success page</span>
 &#9500;&#9472; <span class="k">Areas/Admin/</span>            <span class="c"># Protected admin panel</span>
-&#9474;   &#9500;&#9472; Controllers/           <span class="c"># Dashboard, login, CRUD, orders, carts</span>
+&#9474;   &#9500;&#9472; Controllers/           <span class="c"># Dashboard, login, CRUD, orders, carts, reviews</span>
 &#9474;   &#9500;&#9472; Models/                <span class="c"># Login, dashboard &amp; customer view models</span>
 &#9474;   &#9492;&#9472; Views/                 <span class="c"># Admin Razor pages + admin layout</span>
 &#9500;&#9472; <span class="k">Services/</span>               <span class="c"># Business logic (asli kaam)</span>
 &#9474;   &#9500;&#9472; ProductService.cs     <span class="c"># Products/categories laana</span>
 &#9474;   &#9500;&#9472; CartService.cs        <span class="c"># Cart ko session me sambhalna</span>
 &#9474;   &#9500;&#9472; OrderService.cs       <span class="c"># Order banana, stock kam karna</span>
+&#9474;   &#9500;&#9472; ReviewService.cs      <span class="c"># Product reviews create/list/delete</span>
+&#9474;   &#9500;&#9472; EmailService.cs       <span class="c"># Admin ko order email (SMTP)</span>
 &#9474;   &#9492;&#9472; Interfaces/           <span class="c"># Services ke contracts</span>
 &#9500;&#9472; <span class="k">Models/</span>
-&#9474;   &#9500;&#9472; Entities/             <span class="c"># Database tables (Product, Order...)</span>
+&#9474;   &#9500;&#9472; Entities/             <span class="c"># Database tables (Product, Order, ProductReview...)</span>
 &#9474;   &#9500;&#9472; Cart/                 <span class="c"># CartItem (session ka item)</span>
 &#9474;   &#9492;&#9472; ViewModels/           <span class="c"># Page ko bheja jane wala data</span>
 &#9500;&#9472; <span class="k">Views/</span>                 <span class="c"># .cshtml pages (jo screen par dikhte)</span>
@@ -357,7 +362,8 @@ ECommerce Web/
 &#9474;   &#9492;&#9472; DbSeeder.cs           <span class="c"># Demo data daalna</span>
 &#9500;&#9472; <span class="k">Migrations/</span>            <span class="c"># Database banane ke steps</span>
 &#9500;&#9472; <span class="k">wwwroot/</span>              <span class="c"># CSS, JS, images (static files)</span>
-&#9474;   &#9492;&#9472; media/products/        <span class="c"># Admin se upload ki gayi product images/videos</span>
+&#9474;   &#9500;&#9472; media/products/        <span class="c"># Admin se upload ki gayi product images/videos</span>
+&#9474;   &#9492;&#9472; media/reviews/         <span class="c"># Customer review images/videos</span>
 &#9500;&#9472; Program.cs             <span class="c"># App ka starting point (setup)</span>
 &#9492;&#9472; appsettings.json       <span class="c"># Settings (database path etc.)</span>
 </pre>
@@ -371,11 +377,19 @@ ECommerce Web/
 <!-- ============ 5. DATABASE ============ -->
 <section class="page page-break" id="db">
   <h2>5. Database Design — Tables &amp; ER Diagram</h2>
-  <p>Database me 6 main tables hain. Neeche core shopping tables ka ER diagram hai;
-  iske ilawa <code>Carts</code> aur <code>CartLines</code> admin tracking ke liye
-  persistent cart mirror rakhte hain.</p>
+  <p>Current EF Core model aur migrations ke mutabiq database me <b>10 tables</b>
+  hain (8 core + <code>ProductReviews</code> + <code>ProductReviewMedia</code>).
+  Neeche complete schema hai — har persisted table, column, PK, FK, unique
+  index aur relationship include hai.</p>
 
   <figure>
+    <img src="database-er-diagram-v2.svg"
+         alt="Complete ECommerce Web database ER diagram showing core tables plus product reviews"
+         style="width:100%;height:auto;" />
+    <figcaption>Figure 2 — Complete ER Diagram: core tables + ProductReviews / ProductReviewMedia from ApplicationDbContext + EF Core migration snapshot.</figcaption>
+  </figure>
+
+  <figure style="display:none">
     <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" font-family="Segoe UI, Arial, sans-serif">
       <defs>
         <style>
@@ -434,7 +448,7 @@ ECommerce Web/
         <text x="14" y="210" class="col">City</text><text x="326" y="210" text-anchor="end" class="type">string(80) null</text>
         <text x="14" y="236" class="col">TotalAmount</text><text x="326" y="236" text-anchor="end" class="type">decimal(18,2)</text>
         <text x="14" y="262" class="col">PaymentMethod</text><text x="326" y="262" text-anchor="end" class="type">enum (0,1)</text>
-        <text x="14" y="288" class="col">Status</text><text x="326" y="288" text-anchor="end" class="type">enum (0-5)</text>
+        <text x="14" y="288" class="col">Status</text><text x="326" y="288" text-anchor="end" class="type">enum (0-3)</text>
         <text x="14" y="314" class="col">CreatedAt</text><text x="326" y="314" text-anchor="end" class="type">datetime</text>
       </g>
       <g transform="translate(470,560)">
@@ -464,14 +478,40 @@ ECommerce Web/
   <h3>Tables ka matlab — aasan zubaan me</h3>
   <table>
     <tr><th>Table</th><th>Kya rakhta hai</th><th>Relationship</th></tr>
-    <tr><td><b>Categories</b></td><td>Product ki kism (Electronics, Fashion, Home)</td><td>Ek category me kai products (1 &rarr; &infin;)</td></tr>
+    <tr><td><b>Categories</b></td><td>Main category aur subcategory (ParentId hierarchy)</td><td>Self 1 &rarr; &infin;; ek category me kai products</td></tr>
     <tr><td><b>Products</b></td><td>Har product — naam, price, stock, image</td><td>Har product ek category se juda</td></tr>
     <tr><td><b>Orders</b></td><td>Customer ka order — naam, address, total, status</td><td>Ek order me kai order-items</td></tr>
     <tr><td><b>OrderItems</b></td><td>Order ke andar har line (kaunsa product, kitni quantity)</td><td>Order aur Product dono se juda</td></tr>
     <tr><td><b>Carts</b></td><td>Browser session ka cart, customer naam aur checkout status</td><td>Ek cart me kai cart-lines</td></tr>
-    <tr><td><b>CartLines</b></td><td>Persisted cart ke products, quantity aur price</td><td>Har line ek cart se judi (cascade delete)</td></tr>
+    <tr><td><b>CartLines</b></td><td>Persisted cart ke products, quantity aur price snapshots</td><td>Cart FK (cascade); ProductId current schema me scalar hai, FK nahi</td></tr>
     <tr><td><b>ProductMedia</b></td><td>Product gallery: kai images aur videos</td><td>Ek product me kai media files (1 &rarr; &infin;)</td></tr>
+    <tr><td><b>CustomerAccounts</b></td><td>Customer login, password hash aur login tracking</td><td>Standalone; NormalizedEmail unique</td></tr>
+    <tr><td><b>ProductReviews</b></td><td>Guest/customer product review — naam, title, rating, comment, private email</td><td>Product 1 &rarr; &infin;; optional CustomerAccount FK</td></tr>
+    <tr><td><b>ProductReviewMedia</b></td><td>Review ke saath uploaded images/videos</td><td>ProductReview 1 &rarr; &infin; (cascade)</td></tr>
   </table>
+
+  <h3>Migration History — schema kis step me bana?</h3>
+  <table>
+    <tr><th>Migration</th><th>Database change</th></tr>
+    <tr><td><code>20260722081516_InitialCreate</code></td><td>Categories, Products, Orders, OrderItems + core PK/FK/indexes</td></tr>
+    <tr><td><code>20260723063712_AddCartTables</code></td><td>Carts, CartLines; CartLines.CartId cascade FK; SessionId index</td></tr>
+    <tr><td><code>20260723072720_AddProductMedia</code></td><td>ProductMedia; ProductId cascade FK + index</td></tr>
+    <tr><td><code>20260723170500_AddCustomerAccounts</code></td><td>CustomerAccounts + unique NormalizedEmail index</td></tr>
+    <tr><td><code>20260723184500_AddCustomerLoginTracking</code></td><td>CustomerAccounts me LastLoginAt aur LoginCount</td></tr>
+    <tr><td><code>20260724120000_AddCategoryHierarchy</code></td><td>Categories me nullable ParentId + index (hierarchy)</td></tr>
+    <tr><td><code>20260728181500_UpdateOrderStatusWorkflow</code></td><td>Old statuses ko Confirmed, Shipped, Completed, Cancelled workflow me remap karta hai</td></tr>
+    <tr><td><code>20260730081621_AddProductReviews</code></td><td>ProductReviews + ProductReviewMedia tables</td></tr>
+    <tr><td><code>20260730100657_GuestProductReviews</code></td><td>Guest reviews support (login optional; private email)</td></tr>
+  </table>
+
+  <div class="callout note">
+    <b>Migration audit note:</b> Current EF model snapshot <code>Category.ParentId</code>
+    ko self-referencing Restrict FK dikhata hai, lekin
+    <code>AddCategoryHierarchy</code> migration sirf column aur index create karti hai;
+    us migration me explicit <code>AddForeignKey</code> nahi hai. Diagram intended
+    current model relationship dikhata hai. <code>CartLines.ProductId</code> bhi
+    current snapshot me Product FK nahi hai.
+  </div>
 
   <div class="callout note">
     <b>Zaroori nukta:</b> <code>OrderItems</code> me product ka <b>naam aur price</b>
@@ -544,7 +584,7 @@ ECommerce Web/
 
   <div class="step"><div class="num">1</div><div class="body"><b>Home:</b> Customer website kholta hai. Usay featured products aur categories nazar aati hain.</div></div>
   <div class="step"><div class="num">2</div><div class="body"><b>Shop:</b> "Start Shopping" par click. Saare products, category filter aur search bar milta hai.</div></div>
-  <div class="step"><div class="num">3</div><div class="body"><b>Details:</b> Kisi product par click kar ke uski poori detail (price, description, stock) dekhta hai.</div></div>
+  <div class="step"><div class="num">3</div><div class="body"><b>Details:</b> Kisi product par click kar ke uski poori detail (price, description, stock) dekhta hai, aur <b>Customer Reviews</b> section se rating / review dekh ya likh sakta hai.</div></div>
   <div class="step"><div class="num">4</div><div class="body"><b>Add to Cart:</b> Product cart me daalta hai. Cart icon par count badh jata hai. (Ya "Buy Now" se seedha checkout.)</div></div>
   <div class="step"><div class="num">5</div><div class="body"><b>Checkout:</b> Cart theek karne ke baad, naam / phone / address / payment method bharta hai.</div></div>
   <div class="step"><div class="num">6</div><div class="body"><b>Success:</b> Order ban jata hai, unique Order Number milta hai, aur cart khaali ho jata hai.</div></div>
@@ -631,18 +671,43 @@ ECommerce Web/
 
   <h3>&#128269; Product Details &nbsp;<span class="kbd">ShopController &rarr; Details/{id}</span></h3>
   <ul>
-    <li>Ek product ki poori info: badi image, price, description, stock.</li>
+    <li>Ek product ki poori info: badi image/gallery, price, description, stock.</li>
     <li>Quantity choose kar ke "Add to Cart" ya "Buy Now".</li>
     <li>Product na mile to <b>404 Not Found</b> dikhata hai.</li>
+    <li>Neeche <b>Customer Reviews</b> section — average stars + review list.</li>
   </ul>
+
+  <h3>&#11088; Customer Reviews &nbsp;<span class="kbd">ShopController &rarr; AddReview + Views/Shop/Details</span></h3>
+  <ul>
+    <li>Centered section: heading, stars, "Be the first to review…" (jab koi review na ho).</li>
+    <li>Sirf <b>Write a review</b> button — <b>Ask a question</b> nahi.</li>
+    <li>Write a review click → Bootstrap <b>modal popup</b> me form (name, title, comment, rating, images, private email).</li>
+    <li>Login zaroori nahi (guest review allowed). Logged-in customer ka naam/email prefill ho sakta hai.</li>
+    <li>Existing review list item par click → alag <b>review detail popup</b> (full comment + media).</li>
+    <li><b>Filters:</b> All, 5★ / 4★ / 3★ / 2★ / 1★, aur <b>With photos/videos</b> (jin reviews me image/video upload hui).</li>
+    <li>Har filter chip ke saath count; zero wale chips disabled; no-match message bhi dikhta hai.</li>
+    <li>Email public list me nahi dikhta — sirf admin ke paas private rehta hai.</li>
+    <li>Validation fail hone par Write Review modal auto-open hota hai taake errors dikhein.</li>
+  </ul>
+
+  <div class="callout">
+    <b>Related files:</b>
+    <code>Views/Shop/Details.cshtml</code>,
+    <code>Controllers/ShopController.cs</code> (<code>AddReview</code>),
+    <code>Services/ReviewService.cs</code>,
+    <code>Models/Entities/ProductReview.cs</code>,
+    <code>Models/Entities/ProductReviewMedia.cs</code>,
+    <code>Areas/Admin/Controllers/ReviewsController.cs</code>
+  </div>
 
   <h3>&#128722; Cart &nbsp;<span class="kbd">CartController</span></h3>
   <table>
     <tr><th>Action</th><th>Kaam</th></tr>
-    <tr><td>Add</td><td>Product cart me daalna (already ho to quantity badhana)</td></tr>
-    <tr><td>Update</td><td>Kisi item ki quantity badalna (0 karo to hat jata hai)</td></tr>
-    <tr><td>Remove</td><td>Ek item cart se nikaalna</td></tr>
-    <tr><td>Clear</td><td>Poora cart khaali karna</td></tr>
+    <tr><td>Add</td><td>Product cart me daalna; phir previous page par wapas + <b>cart sidebar auto-open</b></td></tr>
+    <tr><td>Update / Remove / Clear</td><td>Full cart page (<code>/Cart</code>) se quantity / remove / clear</td></tr>
+    <tr><td>Drawer</td><td>Sidebar ke liye HTML partial return karta hai</td></tr>
+    <tr><td>UpdateAjax / RemoveAjax</td><td>Sidebar se +/- aur Remove — page reload ke baghair</td></tr>
+    <tr><td>Summary</td><td>Badge count / totals ke liye JSON</td></tr>
   </table>
 
   <h3>&#128179; Checkout &nbsp;<span class="kbd">CheckoutController</span></h3>
@@ -651,6 +716,8 @@ ECommerce Web/
     <li>Payment method: <b>Cash on Delivery</b> ya <b>Card</b>.</li>
     <li>Saath me order summary (subtotal + Rs 200 shipping = total).</li>
     <li>Cart khaali ho to wapas cart page bhej deta hai.</li>
+    <li>Place Order ke baad admin ko <b>email notification</b> jati hai (background).</li>
+    <li>Double-click / slow email se duplicate order rokne ke liye protections hain.</li>
   </ul>
 
   <h3>&#9989; Order Success &nbsp;<span class="kbd">OrdersController &rarr; Success</span></h3>
@@ -660,9 +727,11 @@ ECommerce Web/
   </ul>
 
   <div class="callout note">
-    <b>Cart badge:</b> Navbar (<code>_Layout</code>) me cart icon par hamesha total
-    items ka number dikhta hai — ye <code>CartService.GetItemCount()</code> se aata hai,
-    is liye har page par live rehta hai.
+    <b>Cart badge + sidebar:</b> Navbar (<code>_Layout</code>) me Cart button ab full page
+    open nahi karta — Bootstrap <b>offcanvas sidebar</b> kholta hai. Badge count
+    <code>CartService.GetItemCount()</code> se aata hai aur AJAX updates ke baad live
+    refresh hota hai. Sidebar se <b>Checkout</b> dabane par proper checkout screen
+    (<code>/Checkout</code>) khulti hai.
   </div>
 </section>
 
@@ -734,14 +803,16 @@ ECommerce Web/
 <!-- ============ 10. ORDER ============ -->
 <section class="page page-break" id="order">
   <h2>10. Order Placement — Checkout ka Andar ka Kaam</h2>
-  <p>Jab customer "Place Order" dabata hai, tab ye 6 kaam hote hain:</p>
+  <p>Jab customer "Place Order" dabata hai, tab ye kaam hote hain:</p>
 
   <div class="step"><div class="num">1</div><div class="body"><b>Cart check:</b> Agar cart khaali hai to wapas cart page. Warna aage.</div></div>
   <div class="step"><div class="num">2</div><div class="body"><b>Form validation:</b> Naam, email, phone, address sahi bhare hain ya nahi (<code>ModelState.IsValid</code>). Galat ho to error dikhata hai.</div></div>
-  <div class="step"><div class="num">3</div><div class="body"><b>Order banana:</b> <code>OrderService.CreateOrderAsync()</code> ek naya <code>Order</code> + uske <code>OrderItems</code> banata hai.</div></div>
-  <div class="step"><div class="num">4</div><div class="body"><b>Stock kam karna:</b> Har khareede product ka stock quantity ke hisaab se ghata deta hai.</div></div>
-  <div class="step"><div class="num">5</div><div class="body"><b>Save + Order Number:</b> Database me save hota hai aur unique order number banta hai, jaise <code>ORD-20260722-AB12</code>.</div></div>
-  <div class="step"><div class="num">6</div><div class="body"><b>Cart clear + Success:</b> Cart khaali ho jata hai aur customer Success page par pohanch jata hai.</div></div>
+  <div class="step"><div class="num">3</div><div class="body"><b>Duplicate guard:</b> Agar last 2 minutes me same email + same items + same total ka order pehle ban chuka ho, to naya order nahi banta (double-submit protection).</div></div>
+  <div class="step"><div class="num">4</div><div class="body"><b>Order banana:</b> <code>OrderService.CreateOrderAsync()</code> ek naya <code>Order</code> + uske <code>OrderItems</code> banata hai.</div></div>
+  <div class="step"><div class="num">5</div><div class="body"><b>Stock kam karna:</b> Har khareede product ka stock quantity ke hisaab se ghata deta hai.</div></div>
+  <div class="step"><div class="num">6</div><div class="body"><b>Save + Order Number:</b> Database me save hota hai aur unique order number banta hai, jaise <code>ORD-20260722-AB12</code>.</div></div>
+  <div class="step"><div class="num">7</div><div class="body"><b>Cart clear + Success:</b> Cart khaali; customer Success page par turant pohanch jata hai.</div></div>
+  <div class="step"><div class="num">8</div><div class="body"><b>Admin email (background):</b> <code>EmailService.QueueOrderNotificationToAdmin()</code> order detail email admin ko bhejta hai — redirect rukta nahi.</div></div>
 
   <h3>Order banane ka core code</h3>
 <pre><span class="k">public async</span> Task&lt;Order&gt; CreateOrderAsync(CheckoutViewModel checkout, CartViewModel cart)
@@ -752,9 +823,7 @@ ECommerce Web/
         CustomerName = checkout.CustomerName,
         ShippingAddress = checkout.ShippingAddress,
         TotalAmount = cart.Total,
-        Status = checkout.PaymentMethod == PaymentMethod.Card
-                    ? OrderStatus.Paid                 <span class="c">// Card = paid</span>
-                    : OrderStatus.Pending,             <span class="c">// COD  = pending</span>
+        Status = OrderStatus.Confirmed,               <span class="c">// new order is confirmed</span>
         Items = cart.Items.Select(i =&gt; <span class="k">new</span> OrderItem
         {
             ProductId = i.ProductId, ProductName = i.Name,
@@ -775,8 +844,15 @@ ECommerce Web/
 }</pre>
 
   <div class="callout note">
-    <b>Payment ka rule:</b> Card se order = status <b>Paid</b>, Cash on Delivery =
-    status <b>Pending</b>. (Ye demo hai — asli payment gateway abhi nahi laga.)
+    <b>Order status workflow:</b> <b>Confirmed</b> &rarr; <b>Shipped</b> &rarr;
+    <b>Completed</b>. Admin zaroorat par order <b>Cancelled</b> bhi kar sakta hai.
+    Payment method status se separate hai.
+  </div>
+
+  <div class="callout">
+    <b>UI protection:</b> Checkout form submit hone par Place Order button disable ho
+    jata hai aur "Placing your order..." spinner dikhta hai — is se user do baar click
+    nahi kar sakta.
   </div>
 </section>
 
@@ -787,7 +863,7 @@ ECommerce Web/
   app chalne se pehle:</p>
 
   <div class="grid2">
-    <div class="card"><h4>1. Services register</h4><p>MVC, SQLite, Session, cookie authentication aur Product/Cart/Order/Admin services register hoti hain.</p></div>
+    <div class="card"><h4>1. Services register</h4><p>MVC, SQLite, Session, cookie authentication aur Product/Cart/Order/Admin/<b>Email</b> services register hoti hain. Secrets file bhi load hoti hai.</p></div>
     <div class="card"><h4>2. Middleware pipeline</h4><p>HTTPS, static files, routing, session, authentication aur authorization request ko step by step process karte hain.</p></div>
     <div class="card"><h4>3. Routes</h4><p>Default route customer Home kholta hai; area route <code>/Admin</code> ko admin controllers tak le jata hai.</p></div>
     <div class="card"><h4>4. Auto migrate + seed</h4><p>App start hote hi database ban jata hai aur pehli dafa demo products/categories daal deta hai.</p></div>
@@ -824,14 +900,16 @@ ECommerce Web/
   <h3>Admin login kaise hota hai?</h3>
   <div class="step"><div class="num">1</div><div class="body">Browser me <code>https://localhost:7131/Admin</code> kholein.</div></div>
   <div class="step"><div class="num">2</div><div class="body">Unauthenticated user automatically <code>/Admin/Account/Login</code> par redirect hota hai.</div></div>
-  <div class="step"><div class="num">3</div><div class="body"><b>Username:</b> <code>admin</code> &nbsp; <b>Password:</b> <code>admin123</code></div></div>
-  <div class="step"><div class="num">4</div><div class="body">Successful login par 4-hour authentication cookie banti hai aur Dashboard khulta hai.</div></div>
+  <div class="step"><div class="num">3</div><div class="body"><b>Username / Password:</b> <code>appsettings.Secrets.json</code> ke <code>AdminSettings</code> se aate hain (default local: <code>admin</code> / <code>admin123</code>).</div></div>
+  <div class="step"><div class="num">4</div><div class="body">Successful login par authentication cookie banti hai aur Dashboard khulta hai.</div></div>
 
   <div class="callout note">
-    Credentials <code>appsettings.json</code> ke <code>AdminSettings</code> section
-    me hain aur <code>Areas/Admin/Controllers/AccountController.cs</code> unko check
-    karta hai. Production me plain-text password ki jagah User Secrets, environment
-    variables ya ASP.NET Core Identity use karna chahiye.
+    <b>Security:</b> Admin aur Email credentials ab <code>appsettings.json</code> me
+    nahi — alag file <code>appsettings.Secrets.json</code> me hain. Ye file
+    <code>.gitignore</code> me hai, is liye GitHub par upload nahi hoti.
+    <code>Program.cs</code> is file ko startup par load karta hai.
+    Password bhoolne par local machine pe secrets file edit / recreate karke naya
+    password set kiya ja sakta hai.
   </div>
 
   <h3>Admin pages aur unka kaam</h3>
@@ -843,6 +921,7 @@ ECommerce Web/
     <tr><td><b>Categories</b></td><td><code>/Admin/Categories</code></td><td>Category create/edit/delete. Product wali category delete nahi hoti, taake data safe rahe.</td></tr>
     <tr><td><b>Customers</b></td><td><code>/Admin/Customers</code></td><td>Orders se customer summary: contact, order count, total spent aur complete order history.</td></tr>
     <tr><td><b>Carts</b></td><td><code>/Admin/Carts</code></td><td>Active/all carts, customer/session, item count, total, checkout status aur cart lines.</td></tr>
+    <tr><td><b>Reviews</b></td><td><code>/Admin/Reviews</code></td><td>Saari product reviews list/search; details me rating, comment, media; delete with media cleanup.</td></tr>
   </table>
 
   <h3>Product media gallery — multiple images &amp; videos</h3>
@@ -1107,6 +1186,10 @@ options.UseSqlServer(builder.Configuration.GetConnectionString(<span class="s">"
       <li><code>20260722081516_InitialCreate.cs</code> (+ Designer)</li>
       <li><code>20260723063712_AddCartTables.cs</code> (+ Designer)</li>
       <li><code>20260723072720_AddProductMedia.cs</code> (+ Designer)</li>
+      <li><code>20260723170500_AddCustomerAccounts.cs</code></li>
+      <li><code>20260723184500_AddCustomerLoginTracking.cs</code></li>
+      <li><code>20260724120000_AddCategoryHierarchy.cs</code></li>
+      <li><code>20260728181500_UpdateOrderStatusWorkflow.cs</code></li>
       <li><code>ApplicationDbContextModelSnapshot.cs</code></li>
     </ul>
 
@@ -1145,6 +1228,137 @@ options.UseSqlServer(builder.Configuration.GetConnectionString(<span class="s">"
       Entities / services / controllers touch karne ki zaroorat nahi.
     </div>
   </div>
+</section>
+
+<!-- ============ 15. RECENT MODIFICATIONS ============ -->
+<section class="page page-break" id="mods">
+  <h2>15. Recent Modifications</h2>
+  <p class="lead">
+    Is section me cart sidebar, order email, secrets file, duplicate-order fix,
+    aur <b>Customer Reviews</b> (30 Jul 2026) ki changes documented hain.
+  </p>
+
+  <h3>A. Cart Sidebar (Offcanvas Drawer)</h3>
+  <table>
+    <tr><th>Cheez</th><th>Detail</th></tr>
+    <tr><td>UI</td><td>Navbar ke Cart button se right-side Bootstrap offcanvas khulta hai (full cart page ki jagah).</td></tr>
+    <tr><td>Items</td><td>Product image, name, price, qty +/- , Remove link.</td></tr>
+    <tr><td>Checkout CTA</td><td>Sidebar footer me <b>Checkout</b> button → <code>/Checkout</code> (user details form).</td></tr>
+    <tr><td>Add to Cart</td><td>Product add ke baad previous page par wapas + sidebar auto-open (<code>TempData["OpenCartSidebar"]</code>).</td></tr>
+    <tr><td>AJAX</td><td><code>/Cart/Drawer</code>, <code>/Cart/UpdateAjax</code>, <code>/Cart/RemoveAjax</code> — page reload ke baghair update.</td></tr>
+    <tr><td>Files</td><td><code>Views/Shared/_Layout.cshtml</code>, <code>Views/Cart/_CartDrawer.cshtml</code>, <code>wwwroot/css/site.css</code>, <code>wwwroot/js/site.js</code>, <code>Controllers/CartController.cs</code></td></tr>
+  </table>
+
+  <h3>B. Order Confirmation Email (Admin)</h3>
+  <table>
+    <tr><th>Cheez</th><th>Detail</th></tr>
+    <tr><td>Kab</td><td>Customer Place Order confirm kare — turant ke baad.</td></tr>
+    <tr><td>Kis ko</td><td><code>EmailSettings:AdminEmail</code> (default: farvamukhtar432@gmail.com)</td></tr>
+    <tr><td>Kya</td><td>Order number, customer, phone, address, items, qty, prices, total</td></tr>
+    <tr><td>Kaise</td><td>Gmail SMTP (<code>smtp.gmail.com:587</code>) + Gmail <b>App Password</b></td></tr>
+    <tr><td>Background</td><td><code>QueueOrderNotificationToAdmin</code> — Success page wait nahi karti (email peeche chalti hai)</td></tr>
+    <tr><td>Fallback</td><td>SMTP fail / missing password → HTML copy <code>App_Data/Emails/</code> me save</td></tr>
+    <tr><td>Files</td><td><code>Services/EmailService.cs</code>, <code>Services/Interfaces/IEmailService.cs</code>, <code>Controllers/CheckoutController.cs</code>, <code>Program.cs</code></td></tr>
+  </table>
+
+  <h3>C. Duplicate Order Fix</h3>
+  <p>Pehle Gmail email bhejne ke dauran page slow rehti thi; user dobara Place Order
+  dabata tha aur do orders ban jate the. Ab teen layers hain:</p>
+  <ol>
+    <li><b>UI:</b> Button disable + spinner after first click.</li>
+    <li><b>Email background:</b> Redirect pehle; email async peeche.</li>
+    <li><b>Server guard:</b> Last 2 minutes me same email + same cart items + same total → purana order return, naya nahi.</li>
+  </ol>
+  <p>Related file: <code>Services/OrderService.cs</code> (<code>FindRecentIdenticalOrderAsync</code>),
+  <code>Views/Checkout/Index.cshtml</code>.</p>
+
+  <h3>D. Secrets File (Security)</h3>
+  <table>
+    <tr><th>File</th><th>Kaam</th></tr>
+    <tr><td><code>appsettings.json</code></td><td>Public / safe settings only (connection string, logging). <b>No passwords.</b></td></tr>
+    <tr><td><code>appsettings.Secrets.json</code></td><td><code>AdminSettings</code> + <code>EmailSettings</code> (SMTP App Password). Local machine pe rehti hai.</td></tr>
+    <tr><td><code>.gitignore</code></td><td><code>appsettings.Secrets.json</code> ignore — GitHub pe upload nahi hoti.</td></tr>
+    <tr><td><code>Program.cs</code></td><td><code>AddJsonFile("appsettings.Secrets.json", optional: true)</code></td></tr>
+  </table>
+
+  <div class="callout note">
+    <b>Password bhool gaye?</b> Local secrets file edit / recreate karke naya admin
+    password likh do. Gmail App Password Google Account se naya bana sakte ho.
+    GitHub pe secrets na hone ka matlab hackers se safe; recover always local possible hai.
+  </div>
+
+<pre><span class="c">// appsettings.Secrets.json (example structure — real passwords local only)</span>
+{
+  <span class="s">"AdminSettings"</span>: {
+    <span class="s">"Username"</span>: <span class="s">"admin"</span>,
+    <span class="s">"Password"</span>: <span class="s">"********"</span>
+  },
+  <span class="s">"EmailSettings"</span>: {
+    <span class="s">"AdminEmail"</span>: <span class="s">"farvamukhtar432@gmail.com"</span>,
+    <span class="s">"FromEmail"</span>: <span class="s">"farvamukhtar432@gmail.com"</span>,
+    <span class="s">"FromName"</span>: <span class="s">"Mashion Farva"</span>,
+    <span class="s">"SmtpHost"</span>: <span class="s">"smtp.gmail.com"</span>,
+    <span class="s">"SmtpPort"</span>: <span class="s">"587"</span>,
+    <span class="s">"SmtpUsername"</span>: <span class="s">"farvamukhtar432@gmail.com"</span>,
+    <span class="s">"SmtpPassword"</span>: <span class="s">"**** **** **** ****"</span>
+  }
+}</pre>
+
+  <h3>E. Customer Reviews (30 Jul 2026)</h3>
+  <table>
+    <tr><th>Cheez</th><th>Detail</th></tr>
+    <tr><td>UI layout</td><td>Product Details page par centered <b>Customer Reviews</b> section (stars + short copy).</td></tr>
+    <tr><td>Empty state</td><td>"Be the first to review this product" + "Real reviews help everyone shop with confidence."</td></tr>
+    <tr><td>Buttons</td><td>Sirf <b>Write a review</b> (dark button). <b>Ask a question</b> intentionally nahi rakha.</td></tr>
+    <tr><td>Write popup</td><td>Write a review → Bootstrap modal form (name, title, comment, 1–5 stars, optional images, private email).</td></tr>
+    <tr><td>Detail popup</td><td>List me review click → modal me full review detail + media gallery.</td></tr>
+    <tr><td>Filters</td><td>All / 5★–1★ / With photos-videos chips; count badges; empty-state when no match.</td></tr>
+    <tr><td>Guest allowed</td><td>Login zaroori nahi. Email public page par nahi dikhta.</td></tr>
+    <tr><td>Admin</td><td><code>/Admin/Reviews</code> — list, search, details, delete (+ media file cleanup).</td></tr>
+    <tr><td>DB</td><td><code>ProductReviews</code>, <code>ProductReviewMedia</code> + migrations <code>AddProductReviews</code>, <code>GuestProductReviews</code>.</td></tr>
+  </table>
+
+  <div class="callout">
+    <b>Customer flow (short):</b>
+    Product Details &rarr; Customer Reviews section &rarr; Write a review (modal) <i>ya</i>
+    existing review click (detail modal).
+  </div>
+
+  <h3>F. New / Updated Files Checklist</h3>
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>Services/EmailService.cs</code></td><td><span class="keep">NEW</span> — SMTP + fallback + background queue</td></tr>
+    <tr><td><code>Services/Interfaces/IEmailService.cs</code></td><td><span class="keep">NEW</span></td></tr>
+    <tr><td><code>Views/Cart/_CartDrawer.cshtml</code></td><td><span class="keep">NEW</span> — sidebar UI</td></tr>
+    <tr><td><code>appsettings.Secrets.json</code></td><td><span class="keep">NEW</span> (gitignored)</td></tr>
+    <tr><td><code>Models/Entities/ProductReview.cs</code></td><td><span class="keep">NEW</span> — guest/customer review entity</td></tr>
+    <tr><td><code>Models/Entities/ProductReviewMedia.cs</code></td><td><span class="keep">NEW</span> — review images/videos</td></tr>
+    <tr><td><code>Services/ReviewService.cs</code></td><td><span class="keep">NEW</span></td></tr>
+    <tr><td><code>Services/Interfaces/IReviewService.cs</code></td><td><span class="keep">NEW</span></td></tr>
+    <tr><td><code>Models/ViewModels/ProductDetailsViewModel.cs</code></td><td><span class="keep">NEW</span> — product + reviews + form</td></tr>
+    <tr><td><code>Models/ViewModels/ProductReviewFormViewModel.cs</code></td><td><span class="keep">NEW</span></td></tr>
+    <tr><td><code>Areas/Admin/Controllers/ReviewsController.cs</code></td><td><span class="keep">NEW</span></td></tr>
+    <tr><td><code>Areas/Admin/Views/Reviews/*</code></td><td><span class="keep">NEW</span> — Index / Details</td></tr>
+    <tr><td><code>Migrations/20260730081621_AddProductReviews.cs</code></td><td><span class="keep">NEW</span></td></tr>
+    <tr><td><code>Migrations/20260730100657_GuestProductReviews.cs</code></td><td><span class="keep">NEW</span></td></tr>
+    <tr><td><code>Controllers/CartController.cs</code></td><td><span class="file-edit">EDIT</span> — Drawer / AJAX / redirect+open sidebar</td></tr>
+    <tr><td><code>Controllers/CheckoutController.cs</code></td><td><span class="file-edit">EDIT</span> — email queue after place order</td></tr>
+    <tr><td><code>Controllers/ShopController.cs</code></td><td><span class="file-edit">EDIT</span> — Details VM + <code>AddReview</code></td></tr>
+    <tr><td><code>Services/OrderService.cs</code></td><td><span class="file-edit">EDIT</span> — duplicate-order guard</td></tr>
+    <tr><td><code>Views/Shared/_Layout.cshtml</code></td><td><span class="file-edit">EDIT</span> — offcanvas cart</td></tr>
+    <tr><td><code>Views/Shop/Details.cshtml</code></td><td><span class="file-edit">EDIT</span> — reviews UI, write modal, detail popup</td></tr>
+    <tr><td><code>Views/Checkout/Index.cshtml</code></td><td><span class="file-edit">EDIT</span> — double-submit UI lock</td></tr>
+    <tr><td><code>wwwroot/css/site.css</code>, <code>wwwroot/js/site.js</code></td><td><span class="file-edit">EDIT</span> — drawer styles + AJAX</td></tr>
+    <tr><td><code>Program.cs</code></td><td><span class="file-edit">EDIT</span> — secrets load + EmailService / ReviewService DI</td></tr>
+    <tr><td><code>appsettings.json</code></td><td><span class="file-edit">EDIT</span> — Admin/Email secrets hata diye</td></tr>
+    <tr><td><code>.gitignore</code></td><td><span class="file-edit">EDIT</span> — secrets + App_Data ignore</td></tr>
+    <tr><td><code>Views/Home/Index.cshtml</code></td><td><span class="file-edit">EDIT</span> — animated image categories + horizontal product slider with arrows/dots</td></tr>
+    <tr><td><code>Views/Shop/Index.cshtml</code></td><td><span class="file-edit">EDIT</span> — Back button on right side</td></tr>
+    <tr><td><code>Views/Orders/Success.cshtml</code></td><td><span class="file-edit">EDIT</span> — confirmed-order thank-you experience</td></tr>
+    <tr><td><code>Models/Entities/Order.cs</code></td><td><span class="file-edit">EDIT</span> — Confirmed, Shipped, Completed, Cancelled workflow</td></tr>
+    <tr><td><code>20260728181500_UpdateOrderStatusWorkflow.cs</code></td><td><span class="keep">NEW</span> — existing order status data migration</td></tr>
+    <tr><td><code>Docs/ECommerce-Web-Documentation.html</code> / <code>.pdf</code></td><td><span class="file-edit">EDIT</span> — reviews docs sync</td></tr>
+  </table>
 
   <p class="center" style="margin-top:40px; color:#90a4ae; font-size:12px;">
     &mdash; End of Documentation &mdash;

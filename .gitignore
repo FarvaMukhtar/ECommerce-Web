@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Local order email fallback copies
+App_Data/
+
+# Local credentials and SMTP secrets
+appsettings.Secrets.json

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using ECommerce_Web.Areas.Admin.Models;
 using ECommerce_Web.Security;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce_Web.Areas.Admin.Controllers
@@ -69,6 +70,7 @@ namespace ECommerce_Web.Areas.Admin.Controllers
 
         // POST: /Admin/Account/Logout
         [HttpPost]
+        [Authorize(AuthenticationSchemes = AuthSchemes.Admin)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {

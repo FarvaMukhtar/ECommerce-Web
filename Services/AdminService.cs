@@ -22,13 +22,16 @@ namespace ECommerce_Web.Services
             var vm = new DashboardViewModel
             {
                 TotalOrders = orders.Count,
-                TotalSales = orders
-                    .Where(o => o.Status != OrderStatus.Cancelled)
+                CompletedSales = orders
+                    .Where(o => o.Status == OrderStatus.Completed)
+                    .Sum(o => o.TotalAmount),
+                UnpaidSales = orders
+                    .Where(o => o.Status == OrderStatus.Confirmed || o.Status == OrderStatus.Shipped)
                     .Sum(o => o.TotalAmount),
                 TotalProducts = await _db.Products.CountAsync(),
                 TotalCategories = await _db.Categories.CountAsync(),
                 TotalCustomers = orders.Select(o => o.Email.ToLower()).Distinct().Count(),
-                PendingOrders = orders.Count(o => o.Status == OrderStatus.Pending),
+                ConfirmedOrders = orders.Count(o => o.Status == OrderStatus.Confirmed),
                 ActiveCarts = await _db.Carts.CountAsync(c => !c.IsCheckedOut),
                 LowStockCount = await _db.Products.CountAsync(p => p.Stock <= 5),
                 RecentOrders = await _db.Orders

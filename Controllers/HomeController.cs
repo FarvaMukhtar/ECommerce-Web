@@ -19,7 +19,7 @@ namespace ECommerce_Web.Controllers
         {
             var model = new HomeViewModel
             {
-                FeaturedProducts = await _productService.GetFeaturedAsync(4),
+                FeaturedProducts = await _productService.GetFeaturedAsync(12),
                 Categories = await _productService.GetCategoryTreeAsync()
             };
             return View(model);

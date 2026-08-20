@@ -21,9 +21,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark shop-navbar shadow-sm">
+        <div class="luxury-announcement">
+            <div class="container">
+                <span>Complimentary delivery on selected orders</span>
+                <span class="d-none d-md-inline">Thoughtfully curated in Lahore</span>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-dark shop-navbar">
             <div class="container">
                 <a class="navbar-brand brand-editorial" asp-controller="Home" asp-action="Index" aria-label="Mashion Farva home">
                     <span class="brand-kicker">Mashion</span>
@@ -89,17 +95,19 @@
                         </div>
                     }
 
-                    <a class="btn btn-outline-light btn-sm position-relative cart-nav-btn"
-                       asp-controller="Cart" asp-action="Index" aria-label="Cart">
+                    <button type="button"
+                            class="btn btn-outline-light btn-sm position-relative cart-nav-btn"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#cartOffcanvas"
+                            aria-controls="cartOffcanvas"
+                            aria-label="Cart">
                         <i class="bi bi-cart3"></i>
                         <span class="d-none d-sm-inline ms-1">Cart</span>
-                        @if (cartCount > 0)
-                        {
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
-                                @cartCount
-                            </span>
-                        }
-                    </a>
+                        <span id="cartBadge"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark @(cartCount > 0 ? "" : "d-none")">
+                            @cartCount
+                        </span>
+                    </button>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                             data-bs-target="#mainNav" aria-controls="mainNav"
                             aria-expanded="false" aria-label="Toggle navigation">
@@ -173,13 +181,35 @@
                         <li><a asp-controller="Shop" asp-action="Index">All Products</a></li>
                         @foreach (var category in footerCategories)
                         {
-                            <li>
-                                <a asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@category.Id" class="fw-semibold">@category.Name</a>
-                            </li>
-                            @foreach (var sub in category.SubCategories)
+                            @if (category.SubCategories.Any())
                             {
-                                <li class="ms-2">
-                                    <a asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@sub.Id" class="small">@sub.Name</a>
+                                <li class="footer-category-item">
+                                    <details class="footer-category-dropdown">
+                                        <summary>
+                                            <span>@category.Name</span>
+                                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                        </summary>
+                                        <ul class="footer-subcategory-list">
+                                            <li>
+                                                <a asp-controller="Shop" asp-action="Index"
+                                                   asp-route-categoryIds="@category.Id">View all @category.Name</a>
+                                            </li>
+                                            @foreach (var sub in category.SubCategories)
+                                            {
+                                                <li>
+                                                    <a asp-controller="Shop" asp-action="Index"
+                                                       asp-route-categoryIds="@sub.Id">@sub.Name</a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </details>
+                                </li>
+                            }
+                            else
+                            {
+                                <li>
+                                    <a asp-controller="Shop" asp-action="Index"
+                                       asp-route-categoryIds="@category.Id">@category.Name</a>
                                 </li>
                             }
                         }
@@ -234,6 +264,17 @@
         <i class="bi bi-whatsapp"></i>
     </a>
 
+    <div class="offcanvas offcanvas-end cart-offcanvas" tabindex="-1" id="cartOffcanvas"
+         aria-labelledby="cartOffcanvasLabel">
+        <div class="offcanvas-body p-0 d-flex flex-column" id="cartOffcanvasBody">
+            <partial name="~/Views/Cart/_CartDrawer.cshtml" model="CartService.GetCart()" />
+        </div>
+    </div>
+
+    <form id="cartAntiForgeryForm" class="d-none">
+        @Html.AntiForgeryToken()
+    </form>
+
     @if (showAccountPrompt)
     {
         <div class="modal fade account-prompt-modal" id="accountPromptModal" tabindex="-1"
@@ -270,6 +311,17 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (TempData["OpenCartSidebar"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var el = document.getElementById('cartOffcanvas');
+                if (el && window.bootstrap) {
+                    bootstrap.Offcanvas.getOrCreateInstance(el).show();
+                }
+            });
+        </script>
+    }
     @if (showAccountPrompt)
     {
         <script>

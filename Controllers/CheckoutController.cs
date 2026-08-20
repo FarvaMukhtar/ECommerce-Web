@@ -8,11 +8,13 @@ namespace ECommerce_Web.Controllers
     {
         private readonly ICartService _cartService;
         private readonly IOrderService _orderService;
+        private readonly IEmailService _emailService;
 
-        public CheckoutController(ICartService cartService, IOrderService orderService)
+        public CheckoutController(ICartService cartService, IOrderService orderService, IEmailService emailService)
         {
             _cartService = cartService;
             _orderService = orderService;
+            _emailService = emailService;
         }
 
         // GET: /Checkout
@@ -46,6 +48,10 @@ namespace ECommerce_Web.Controllers
             var order = await _orderService.CreateOrderAsync(model, cart);
             _cartService.MarkCheckedOut(model.CustomerName);
             _cartService.Clear();
+
+            // Sending through Gmail takes a few seconds, so it must not delay the
+            // redirect — a slow response made customers click "Place Order" twice.
+            _emailService.QueueOrderNotificationToAdmin(order);
 
             return RedirectToAction("Success", "Orders", new { orderNumber = order.OrderNumber });
         }

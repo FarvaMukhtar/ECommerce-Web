@@ -3,10 +3,8 @@
     ViewData["Title"] = $"Order {Model.OrderNumber}";
     string StatusBadge(OrderStatus s) => s switch
     {
-        OrderStatus.Pending => "bg-warning text-dark",
-        OrderStatus.Paid => "bg-info text-dark",
-        OrderStatus.Processing => "bg-primary",
-        OrderStatus.Shipped => "bg-secondary",
+        OrderStatus.Confirmed => "bg-primary",
+        OrderStatus.Shipped => "bg-info text-dark",
         OrderStatus.Completed => "bg-success",
         OrderStatus.Cancelled => "bg-danger",
         _ => "bg-light text-dark"

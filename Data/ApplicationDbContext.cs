@@ -1,3 +1,4 @@
+using ECommerce_Web.Data;
 using ECommerce_Web.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,8 @@ namespace ECommerce_Web.Data
         public DbSet<CartLine> CartLines => Set<CartLine>();
         public DbSet<ProductMedia> ProductMedia => Set<ProductMedia>();
         public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
+        public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
+        public DbSet<ProductReviewMedia> ProductReviewMedia => Set<ProductReviewMedia>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -64,6 +67,24 @@ namespace ECommerce_Web.Data
             modelBuilder.Entity<CustomerAccount>()
                 .HasIndex(c => c.NormalizedEmail)
                 .IsUnique();
+
+            modelBuilder.Entity<ProductReview>()
+                .HasOne(r => r.Product)
+                .WithMany(p => p.Reviews)
+                .HasForeignKey(r => r.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ProductReview>()
+                .HasOne(r => r.CustomerAccount)
+                .WithMany(c => c.Reviews)
+                .HasForeignKey(r => r.CustomerAccountId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<ProductReviewMedia>()
+                .HasOne(m => m.ProductReview)
+                .WithMany(r => r.Media)
+                .HasForeignKey(m => m.ProductReviewId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

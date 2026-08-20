@@ -8,6 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Load local credentials from a separate, git-ignored file.
+builder.Configuration.AddJsonFile(
+    "appsettings.Secrets.json",
+    optional: true,
+    reloadOnChange: true);
+
 // Allow larger product media uploads (images + videos).
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -76,6 +82,8 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddSingleton<IEmailService, EmailService>();
 
 var app = builder.Build();
 

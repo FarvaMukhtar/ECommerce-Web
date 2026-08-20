@@ -1,0 +1,105 @@
+@model List<ProductReview>
+@{
+    ViewData["Title"] = "Product Reviews";
+    var search = ViewBag.Search as string;
+}
+
+@if (TempData["AdminMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i>@TempData["AdminMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <input name="search" value="@search" class="form-control"
+                       placeholder="Search by name, email, title, or product..." />
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-admin"><i class="bi bi-search"></i> Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Rating</th>
+                        <th>Title / Review</th>
+                        <th>Media</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var review in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@review.DisplayName</div>
+                                <span class="text-muted small">@review.Email</span>
+                            </td>
+                            <td>@review.Product?.Name</td>
+                            <td>
+                                <span class="text-warning">
+                                    @for (var s = 1; s <= 5; s++)
+                                    {
+                                        <i class="bi @(s <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </span>
+                            </td>
+                            <td class="small" style="max-width:260px;">
+                                <div class="fw-semibold">@review.Title</div>
+                                @if (string.IsNullOrWhiteSpace(review.Comment))
+                                {
+                                    <span class="text-muted">No written review</span>
+                                }
+                                else
+                                {
+                                    @(review.Comment!.Length > 80 ? review.Comment[..80] + "…" : review.Comment)
+                                }
+                            </td>
+                            <td>
+                                @if (review.Media.Any())
+                                {
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi bi-images me-1"></i>@review.Media.Count
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td class="small text-muted">@review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@review.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No reviews found.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<p class="text-muted small mt-2">@Model.Count review(s)</p>

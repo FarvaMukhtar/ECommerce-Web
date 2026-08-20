@@ -26,6 +26,7 @@ namespace ECommerce_Web.Services
             var query = _db.Products
                 .Include(p => p.Category)
                 .Include(p => p.Media)
+                .Include(p => p.Reviews)
                 .AsQueryable();
 
             var selectedCategoryIds = categoryIds?
@@ -112,7 +113,9 @@ namespace ECommerce_Web.Services
             return await _db.Products
                 .Include(p => p.Category)
                 .Include(p => p.Media)
-                .Where(p => p.IsFeatured)
+                .Include(p => p.Reviews)
+                .OrderByDescending(p => p.IsFeatured)
+                .ThenByDescending(p => p.CreatedAt)
                 .Take(count)
                 .ToListAsync();
         }

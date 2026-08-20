@@ -3,67 +3,271 @@
     ViewData["Title"] = "Home";
 }
 
-<div class="container mt-4">
-    <!-- Hero -->
-    <div class="hero text-center mb-5">
-        <h1 class="display-4">Welcome to Mashion Farva</h1>
-        <p class="lead mb-4">Curated, quality products delivered with care. Discover timeless style at unbeatable prices.</p>
-        <a asp-controller="Shop" asp-action="Index" class="btn btn-light btn-lg px-4 w-100 w-sm-auto">
-            <i class="bi bi-bag me-1"></i> Start Shopping
-        </a>
+<section class="luxury-hero hero-theme-0" id="homeLuxuryHero">
+    <div class="luxury-hero-media" aria-hidden="true">
+        <img src="~/images/categories/fashion.png" class="luxury-hero-frame is-active" data-hero-frame alt="" />
+        <img src="~/images/categories/bags.png" class="luxury-hero-frame" data-hero-frame alt="" />
+        <img src="~/images/categories/jewellery.png" class="luxury-hero-frame" data-hero-frame alt="" />
+    </div>
+    <div class="luxury-hero-shade" aria-hidden="true"></div>
+    <div class="luxury-orb luxury-orb-one" aria-hidden="true"></div>
+    <div class="luxury-orb luxury-orb-two" aria-hidden="true"></div>
+
+    <div class="container luxury-hero-content">
+        <p class="luxury-eyebrow reveal-up">The new language of modern luxury</p>
+        <h1 class="reveal-up" style="--reveal-delay: 100ms">
+            Designed for your
+            <em>most memorable</em> moments.
+        </h1>
+        <p class="luxury-hero-copy reveal-up" style="--reveal-delay: 200ms">
+            A considered edit of fashion, jewellery and accessories—where timeless
+            craft meets a distinctly modern point of view.
+        </p>
+        <div class="luxury-hero-actions reveal-up" style="--reveal-delay: 300ms">
+            <a asp-controller="Shop" asp-action="Index" class="luxury-btn luxury-btn-primary">
+                Explore the collection <i class="bi bi-arrow-up-right"></i>
+            </a>
+            <a href="#collections" class="luxury-btn luxury-btn-ghost">
+                Discover our world
+            </a>
+        </div>
+        <div class="luxury-hero-meta reveal-up" style="--reveal-delay: 400ms">
+            <span><i class="bi bi-gem"></i> Curated quality</span>
+            <span><i class="bi bi-stars"></i> Limited collections</span>
+            <span><i class="bi bi-box-seam"></i> Delivered with care</span>
+        </div>
     </div>
 
-    <!-- Categories -->
-    <h3 class="mb-3">Shop by Category</h3>
-    <div class="row g-4 mb-5">
-        @foreach (var category in Model.Categories)
-        {
-            var icon = category.Name.Contains("Jewel", StringComparison.OrdinalIgnoreCase)
-                ? "bi-gem"
-                : "bi-bag-heart-fill";
-            <div class="col-12 col-md-6">
-                <div class="category-card p-4 h-100">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <i class="bi @icon"></i>
-                        <div>
-                            <a class="text-decoration-none" asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@category.Id">
-                                <h5 class="mb-0 text-dark">@category.Name</h5>
-                            </a>
-                            <small class="text-muted">@category.Description</small>
-                        </div>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        @foreach (var sub in category.SubCategories)
-                        {
-                            <a class="btn btn-sm btn-outline-secondary category-pill"
-                               asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@sub.Id">
-                                @sub.Name
-                            </a>
-                        }
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
+    <a class="luxury-scroll-cue" href="#collections" aria-label="Scroll to collections">
+        <span>Scroll to discover</span>
+        <i class="bi bi-arrow-down"></i>
+    </a>
+</section>
 
-    <!-- Featured products -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h3 class="mb-0">Featured Products</h3>
-        <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-outline-primary">View all</a>
-    </div>
-    <div class="row g-4 mb-5">
-        @if (Model.FeaturedProducts.Any())
-        {
-            foreach (var product in Model.FeaturedProducts)
-            {
-                <div class="col-6 col-md-3">
-                    <partial name="_ProductCard" model="product" />
-                </div>
-            }
-        }
-        else
-        {
-            <p class="text-muted">No featured products yet.</p>
-        }
+<div class="luxury-marquee" aria-label="Mashion Farva brand values">
+    <div class="luxury-marquee-track">
+        <span>Modern heirlooms</span><i></i>
+        <span>Intentional design</span><i></i>
+        <span>Quiet confidence</span><i></i>
+        <span>Made to be remembered</span><i></i>
+        <span aria-hidden="true">Modern heirlooms</span><i aria-hidden="true"></i>
+        <span aria-hidden="true">Intentional design</span><i aria-hidden="true"></i>
+        <span aria-hidden="true">Quiet confidence</span><i aria-hidden="true"></i>
+        <span aria-hidden="true">Made to be remembered</span><i aria-hidden="true"></i>
     </div>
 </div>
+
+<main class="luxury-home">
+    <section class="container luxury-section" id="collections">
+        <div class="luxury-section-heading reveal-on-scroll">
+            <div>
+                <p class="luxury-eyebrow">Curated worlds</p>
+                <h2>Shop by collection</h2>
+            </div>
+            <p>Three expressions of effortless elegance, thoughtfully selected for every chapter of your story.</p>
+        </div>
+
+        <div class="row g-4 category-showcase">
+        @{ var catIndex = 0; }
+        @foreach (var category in Model.Categories)
+        {
+            var lname = category.Name.ToLowerInvariant();
+            var categoryImage = lname.Contains("jewel")
+                ? Url.Content("~/images/categories/jewellery.png")
+                : lname.Contains("bag")
+                    ? Url.Content("~/images/categories/bags.png")
+                    : Url.Content("~/images/categories/fashion.png");
+
+            <div class="col-12 col-md-4 reveal-on-scroll" style="--reveal-delay: @(catIndex * 120)ms">
+                <article class="category-card category-card-visual h-100"
+                         style="--category-delay: @(catIndex * -2.3)s; --category-enter-delay: @(catIndex * 120)ms;">
+                    <a class="category-main-link"
+                       asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@category.Id"
+                       aria-label="Shop @category.Name">
+                        <div class="category-image-frame">
+                            <img src="@categoryImage" alt="@category.Name collection" class="category-image" />
+                            <span class="category-shimmer" aria-hidden="true"></span>
+                        </div>
+                        <div class="category-content">
+                            <span class="category-kicker">Explore collection</span>
+                            <h4 class="category-title">@category.Name</h4>
+                            <p class="category-description">@category.Description</p>
+                            <span class="category-discover">Shop now <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </a>
+                    @if (category.SubCategories.Any())
+                    {
+                        <div class="category-sub-links">
+                            @foreach (var sub in category.SubCategories)
+                            {
+                                <a class="category-pill"
+                                   asp-controller="Shop" asp-action="Index" asp-route-categoryIds="@sub.Id">
+                                    @sub.Name
+                                </a>
+                            }
+                        </div>
+                    }
+                </article>
+            </div>
+            catIndex++;
+        }
+        </div>
+    </section>
+
+    <section class="container luxury-section luxury-featured">
+        <div class="luxury-section-heading reveal-on-scroll">
+            <div>
+                <p class="luxury-eyebrow">The signature edit</p>
+                <h2>Featured pieces</h2>
+            </div>
+            <a asp-controller="Shop" asp-action="Index" class="luxury-text-link">
+                View all pieces <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    @if (Model.FeaturedProducts.Any())
+    {
+        <div class="featured-slider-shell reveal-on-scroll">
+            <button type="button" class="featured-slider-arrow featured-slider-prev"
+                    aria-label="Previous products" data-slider-direction="-1">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <div class="featured-product-track" id="featuredProductTrack" tabindex="0"
+                 aria-label="Featured products slider">
+                @foreach (var product in Model.FeaturedProducts)
+                {
+                    <div class="featured-slide">
+                        <partial name="_ProductCard" model="product" />
+                    </div>
+                }
+            </div>
+
+            <button type="button" class="featured-slider-arrow featured-slider-next"
+                    aria-label="Next products" data-slider-direction="1">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <div class="featured-slider-dots" id="featuredSliderDots" aria-label="Product slider pages"></div>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-5">No featured products yet.</p>
+    }
+    </section>
+
+    <section class="container luxury-service-strip reveal-on-scroll" aria-label="Service benefits">
+        <div>
+            <span class="luxury-service-number">01</span>
+            <i class="bi bi-shield-check"></i>
+            <h3>Secure experience</h3>
+            <p>Thoughtful service and protected checkout.</p>
+        </div>
+        <div>
+            <span class="luxury-service-number">02</span>
+            <i class="bi bi-box2-heart"></i>
+            <h3>Beautifully presented</h3>
+            <p>Every order prepared with considered care.</p>
+        </div>
+        <div>
+            <span class="luxury-service-number">03</span>
+            <i class="bi bi-chat-heart"></i>
+            <h3>Personal support</h3>
+            <p>We are here to make every choice feel effortless.</p>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        (function () {
+            const frames = Array.from(document.querySelectorAll('[data-hero-frame]'));
+            if (frames.length < 2) return;
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let current = 0;
+
+            if (!reduceMotion) {
+                window.setInterval(function () {
+                    frames[current].classList.remove('is-active');
+                    current = (current + 1) % frames.length;
+                    frames[current].classList.add('is-active');
+                    const hero = document.getElementById('homeLuxuryHero');
+                    if (hero) {
+                        hero.classList.remove('hero-theme-0', 'hero-theme-1', 'hero-theme-2');
+                        hero.classList.add(`hero-theme-${current}`);
+                    }
+                }, 3000);
+            }
+        })();
+
+        (function () {
+            const track = document.getElementById('featuredProductTrack');
+            const dotsHost = document.getElementById('featuredSliderDots');
+            if (!track || !dotsHost) return;
+
+            const arrows = document.querySelectorAll('[data-slider-direction]');
+            let dots = [];
+
+            function pageCount() {
+                return Math.max(1, Math.ceil(track.scrollWidth / track.clientWidth));
+            }
+
+            function currentPage() {
+                return Math.min(
+                    pageCount() - 1,
+                    Math.max(0, Math.round(track.scrollLeft / track.clientWidth))
+                );
+            }
+
+            function updateControls() {
+                const page = currentPage();
+                dots.forEach((dot, index) => dot.classList.toggle('active', index === page));
+
+                const maxScroll = track.scrollWidth - track.clientWidth;
+                const prev = document.querySelector('.featured-slider-prev');
+                const next = document.querySelector('.featured-slider-next');
+                if (prev) prev.disabled = track.scrollLeft <= 4;
+                if (next) next.disabled = track.scrollLeft >= maxScroll - 4;
+            }
+
+            function buildDots() {
+                const count = pageCount();
+                dotsHost.innerHTML = '';
+                dots = [];
+
+                for (let i = 0; i < count; i++) {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'featured-slider-dot';
+                    dot.setAttribute('aria-label', `Show product page ${i + 1}`);
+                    dot.addEventListener('click', function () {
+                        track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+                    });
+                    dotsHost.appendChild(dot);
+                    dots.push(dot);
+                }
+
+                dotsHost.classList.toggle('d-none', count <= 1);
+                arrows.forEach(arrow => arrow.classList.toggle('d-none', count <= 1));
+                updateControls();
+            }
+
+            arrows.forEach(function (arrow) {
+                arrow.addEventListener('click', function () {
+                    const direction = Number(arrow.dataset.sliderDirection);
+                    track.scrollBy({ left: direction * track.clientWidth, behavior: 'smooth' });
+                });
+            });
+
+            let scrollTimer;
+            track.addEventListener('scroll', function () {
+                window.clearTimeout(scrollTimer);
+                scrollTimer = window.setTimeout(updateControls, 60);
+            }, { passive: true });
+
+            window.addEventListener('resize', buildDots);
+            buildDots();
+        })();
+    </script>
+}

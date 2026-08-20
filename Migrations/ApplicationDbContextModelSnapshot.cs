@@ -305,6 +305,83 @@ namespace ECommerce_Web.Migrations
                     b.ToTable("ProductMedia");
                 });
 
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.ProductReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("CustomerAccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ReviewerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerAccountId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductReviews");
+                });
+
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.ProductReviewMedia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MediaType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MediaUrl")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductReviewId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductReviewId");
+
+                    b.ToTable("ProductReviewMedia");
+                });
+
             modelBuilder.Entity("ECommerce_Web.Models.Entities.CartLine", b =>
                 {
                     b.HasOne("ECommerce_Web.Models.Entities.Cart", "Cart")
@@ -314,6 +391,16 @@ namespace ECommerce_Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Cart");
+                });
+
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.Category", b =>
+                {
+                    b.HasOne("ECommerce_Web.Models.Entities.Category", "Parent")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("ECommerce_Web.Models.Entities.OrderItem", b =>
@@ -357,14 +444,33 @@ namespace ECommerce_Web.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ECommerce_Web.Models.Entities.Category", b =>
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.ProductReview", b =>
                 {
-                    b.HasOne("ECommerce_Web.Models.Entities.Category", "Parent")
-                        .WithMany("SubCategories")
-                        .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("ECommerce_Web.Models.Entities.CustomerAccount", "CustomerAccount")
+                        .WithMany("Reviews")
+                        .HasForeignKey("CustomerAccountId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
-                    b.Navigation("Parent");
+                    b.HasOne("ECommerce_Web.Models.Entities.Product", "Product")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CustomerAccount");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.ProductReviewMedia", b =>
+                {
+                    b.HasOne("ECommerce_Web.Models.Entities.ProductReview", "ProductReview")
+                        .WithMany("Media")
+                        .HasForeignKey("ProductReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductReview");
                 });
 
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Cart", b =>
@@ -379,12 +485,24 @@ namespace ECommerce_Web.Migrations
                     b.Navigation("SubCategories");
                 });
 
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.CustomerAccount", b =>
+                {
+                    b.Navigation("Reviews");
+                });
+
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Order", b =>
                 {
                     b.Navigation("Items");
                 });
 
             modelBuilder.Entity("ECommerce_Web.Models.Entities.Product", b =>
+                {
+                    b.Navigation("Media");
+
+                    b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("ECommerce_Web.Models.Entities.ProductReview", b =>
                 {
                     b.Navigation("Media");
                 });

@@ -5,12 +5,10 @@ namespace ECommerce_Web.Models.Entities
 {
     public enum OrderStatus
     {
-        Pending = 0,
-        Paid = 1,
-        Processing = 2,
-        Shipped = 3,
-        Completed = 4,
-        Cancelled = 5
+        Confirmed = 0,
+        Shipped = 1,
+        Completed = 2,
+        Cancelled = 3
     }
 
     public enum PaymentMethod
@@ -57,7 +55,7 @@ namespace ECommerce_Web.Models.Entities
         public decimal TotalAmount { get; set; }
 
         public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.CashOnDelivery;
-        public OrderStatus Status { get; set; } = OrderStatus.Pending;
+        public OrderStatus Status { get; set; } = OrderStatus.Confirmed;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

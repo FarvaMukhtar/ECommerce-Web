@@ -27,5 +27,7 @@ namespace ECommerce_Web.Models.Entities
         public DateTime? LastLoginAt { get; set; }
 
         public int LoginCount { get; set; }
+
+        public ICollection<ProductReview> Reviews { get; set; } = new List<ProductReview>();
     }
 }

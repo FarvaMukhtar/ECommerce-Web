@@ -1,0 +1,113 @@
+@model ProductReview
+@{
+    ViewData["Title"] = "Review Details";
+    var media = Model.Media.OrderBy(m => m.SortOrder).ToList();
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to reviews</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-person me-1"></i>Customer</div>
+            <div class="card-body">
+                <div class="fw-semibold">@Model.DisplayName</div>
+                <div class="text-muted small"><i class="bi bi-envelope me-1"></i>@Model.Email</div>
+                <div class="form-text mt-2">
+                    <i class="bi bi-shield-lock me-1"></i>Email is admin-only and not shown on the storefront.
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between small">
+                    <span class="text-muted">Reviewed on</span>
+                    <span>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-box-seam me-1"></i>Product</div>
+            <div class="card-body">
+                <div class="fw-semibold">@Model.Product?.Name</div>
+                <a class="small" asp-area="" asp-controller="Shop" asp-action="Details" asp-route-id="@Model.ProductId"
+                   target="_blank" rel="noopener">
+                    View product page <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-star me-1"></i>Rating &amp; review</div>
+            <div class="card-body">
+                <div class="text-warning mb-2">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        <i class="bi @(s <= Model.Rating ? "bi-star-fill" : "bi-star")"></i>
+                    }
+                    <span class="text-dark ms-1">@Model.Rating / 5</span>
+                </div>
+                <div class="fw-semibold mb-2">@Model.Title</div>
+                @if (string.IsNullOrWhiteSpace(Model.Comment))
+                {
+                    <p class="text-muted mb-0">No written review.</p>
+                }
+                else
+                {
+                    <p class="mb-0">@Model.Comment</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-images me-1"></i>Customer gallery</span>
+                <span class="badge bg-secondary">@media.Count file(s)</span>
+            </div>
+            <div class="card-body">
+                @if (!media.Any())
+                {
+                    <p class="text-muted mb-0">No images were uploaded with this review.</p>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var item in media)
+                        {
+                            <div class="col-md-6">
+                                <div class="border rounded overflow-hidden bg-light">
+                                    @if (item.MediaType == ProductMediaType.Video)
+                                    {
+                                        <video src="@item.MediaUrl" controls preload="metadata"
+                                               class="w-100" style="max-height:280px; object-fit:contain; background:#111;"></video>
+                                    }
+                                    else
+                                    {
+                                        <a href="@item.MediaUrl" target="_blank" rel="noopener">
+                                            <img src="@item.MediaUrl" alt="@item.OriginalFileName"
+                                                 class="w-100" style="max-height:280px; object-fit:contain;" />
+                                        </a>
+                                    }
+                                    <div class="px-2 py-1 small text-muted text-truncate">
+                                        @(string.IsNullOrWhiteSpace(item.OriginalFileName) ? item.MediaUrl : item.OriginalFileName)
+                                        · @item.MediaType
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this review permanently?');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Delete review
+            </button>
+        </form>
+    </div>
+</div>

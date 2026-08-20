@@ -39,5 +39,15 @@ namespace ECommerce_Web.Models.Entities
 
         /// <summary>Images and videos displayed in the product gallery.</summary>
         public ICollection<ProductMedia> Media { get; set; } = new List<ProductMedia>();
+
+        /// <summary>Customer reviews for this product.</summary>
+        public ICollection<ProductReview> Reviews { get; set; } = new List<ProductReview>();
+
+        [NotMapped]
+        public int ReviewCount => Reviews?.Count ?? 0;
+
+        [NotMapped]
+        public double AverageRating =>
+            Reviews == null || Reviews.Count == 0 ? 0 : Reviews.Average(r => r.Rating);
     }
 }

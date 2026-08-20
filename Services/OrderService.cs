@@ -17,6 +17,13 @@ namespace ECommerce_Web.Services
 
         public async Task<Order> CreateOrderAsync(CheckoutViewModel checkout, CartViewModel cart)
         {
+            // Guard against double-submits: if the same customer already placed an
+            // identical order moments ago, return it instead of creating a duplicate
+            // (this also avoids reducing stock twice).
+            var duplicate = await FindRecentIdenticalOrderAsync(checkout, cart);
+            if (duplicate != null)
+                return duplicate;
+
             var order = new Order
             {
                 OrderNumber = GenerateOrderNumber(),
@@ -27,9 +34,7 @@ namespace ECommerce_Web.Services
                 City = checkout.City,
                 PaymentMethod = checkout.PaymentMethod,
                 TotalAmount = cart.Total,
-                Status = checkout.PaymentMethod == PaymentMethod.Card
-                    ? OrderStatus.Paid
-                    : OrderStatus.Pending,
+                Status = OrderStatus.Confirmed,
                 Items = cart.Items.Select(i => new OrderItem
                 {
                     ProductId = i.ProductId,
@@ -81,6 +86,24 @@ namespace ECommerce_Web.Services
 
             order.Status = status;
             await _db.SaveChangesAsync();
+        }
+
+        private async Task<Order?> FindRecentIdenticalOrderAsync(CheckoutViewModel checkout, CartViewModel cart)
+        {
+            var cutoff = DateTime.UtcNow.AddMinutes(-2);
+
+            var candidates = await _db.Orders
+                .Include(o => o.Items)
+                .Where(o => o.Email == checkout.Email
+                            && o.TotalAmount == cart.Total
+                            && o.CreatedAt >= cutoff)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToListAsync();
+
+            return candidates.FirstOrDefault(o =>
+                o.Items.Count == cart.Items.Count &&
+                o.Items.All(oi => cart.Items.Any(ci =>
+                    ci.ProductId == oi.ProductId && ci.Quantity == oi.Quantity)));
         }
 
         private static string GenerateOrderNumber()

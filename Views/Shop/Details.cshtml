@@ -1,16 +1,21 @@
-@model Product
+@model ProductDetailsViewModel
 @{
-    ViewData["Title"] = Model.Name;
-    var gallery = Model.Media.OrderBy(m => m.SortOrder).ToList();
-    if (!string.IsNullOrEmpty(Model.ImageUrl) && gallery.All(m => m.MediaUrl != Model.ImageUrl))
+    var product = Model.Product;
+    ViewData["Title"] = product.Name;
+    var gallery = product.Media.OrderBy(m => m.SortOrder).ToList();
+    if (!string.IsNullOrEmpty(product.ImageUrl) && gallery.All(m => m.MediaUrl != product.ImageUrl))
     {
         gallery.Insert(0, new ProductMedia
         {
-            MediaUrl = Model.ImageUrl,
+            MediaUrl = product.ImageUrl,
             MediaType = ProductMediaType.Image,
-            OriginalFileName = Model.Name
+            OriginalFileName = product.Name
         });
     }
+
+    var ratingCounts = Enumerable.Range(1, 5)
+        .ToDictionary(r => r, r => Model.Reviews.Count(x => x.Rating == r));
+    var mediaReviewCount = Model.Reviews.Count(r => r.Media.Any());
 }
 
 <div class="container mt-4">
@@ -18,9 +23,17 @@
         <ol class="breadcrumb flex-wrap">
             <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
             <li class="breadcrumb-item"><a asp-controller="Shop" asp-action="Index">Shop</a></li>
-            <li class="breadcrumb-item active text-truncate" style="max-width:60vw;">@Model.Name</li>
+            <li class="breadcrumb-item active text-truncate" style="max-width:60vw;">@product.Name</li>
         </ol>
     </nav>
+
+    @if (TempData["ReviewMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-1"></i>@TempData["ReviewMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 
     <div class="row g-4 bg-white p-3 p-md-4 summary-card">
         <div class="col-md-6">
@@ -40,7 +53,7 @@
                                 else
                                 {
                                     <img src="@media.MediaUrl" class="d-block product-gallery-media img-light"
-                                         alt="@Model.Name" />
+                                         alt="@product.Name" />
                                 }
                             </div>
                         }
@@ -85,39 +98,53 @@
             else
             {
                 <img src="https://via.placeholder.com/600x400?text=No+Media"
-                     class="img-fluid rounded w-100 product-gallery-media img-light" alt="@Model.Name" />
+                     class="img-fluid rounded w-100 product-gallery-media img-light" alt="@product.Name" />
             }
         </div>
         <div class="col-md-6">
-            <span class="text-muted">@Model.Category?.Name</span>
-            <h2 class="fw-bold h3 h-md-2">@Model.Name</h2>
-            <p class="product-price fs-3 mb-2">Rs @Model.Price.ToString("N0")</p>
+            <span class="text-muted">@product.Category?.Name</span>
+            <h2 class="fw-bold h3 h-md-2">@product.Name</h2>
+            <p class="product-price fs-3 mb-2">Rs @product.Price.ToString("N0")</p>
 
-            @if (Model.Stock > 0)
+            @if (Model.Reviews.Any())
             {
-                <span class="badge bg-success mb-3"><i class="bi bi-check-circle me-1"></i>In stock (@Model.Stock)</span>
+                <div class="product-rating-summary mb-2">
+                    <span class="product-rating-stars">
+                        @for (var s = 1; s <= 5; s++)
+                        {
+                            <i class="bi @(s <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                    </span>
+                    <span class="product-rating-score">@Model.AverageRating.ToString("0.0")</span>
+                    <span class="product-rating-count">(@Model.Reviews.Count)</span>
+                </div>
+            }
+
+            @if (product.Stock > 0)
+            {
+                <span class="badge bg-success mb-3"><i class="bi bi-check-circle me-1"></i>In stock (@product.Stock)</span>
             }
             else
             {
                 <span class="badge bg-danger mb-3">Out of stock</span>
             }
 
-            <p class="text-secondary">@Model.Description</p>
+            <p class="text-secondary">@product.Description</p>
 
             <form asp-controller="Cart" asp-action="Add" method="post" class="mt-3">
                 @Html.AntiForgeryToken()
-                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="productId" value="@product.Id" />
                 <div class="row g-2 align-items-end product-buy-row">
                     <div class="col-12 col-sm-4">
                         <label class="form-label small">Quantity</label>
-                        <input type="number" name="quantity" value="1" min="1" max="@Model.Stock"
-                               class="form-control" @(Model.Stock <= 0 ? "disabled" : "") />
+                        <input type="number" name="quantity" value="1" min="1" max="@product.Stock"
+                               class="form-control" @(product.Stock <= 0 ? "disabled" : "") />
                     </div>
                     <div class="col-12 col-sm-8 d-grid gap-2 d-sm-flex">
-                        <button type="submit" class="btn btn-brand flex-grow-1" @(Model.Stock <= 0 ? "disabled" : "")>
+                        <button type="submit" class="btn btn-brand flex-grow-1" @(product.Stock <= 0 ? "disabled" : "")>
                             <i class="bi bi-cart-plus me-1"></i>Add to Cart
                         </button>
-                        <button type="submit" name="buyNow" value="true" class="btn btn-warning" @(Model.Stock <= 0 ? "disabled" : "")>
+                        <button type="submit" name="buyNow" value="true" class="btn btn-warning" @(product.Stock <= 0 ? "disabled" : "")>
                             Buy Now
                         </button>
                     </div>
@@ -129,4 +156,476 @@
             </a>
         </div>
     </div>
+
+    <section class="customer-reviews-section mt-4 mb-5" aria-labelledby="customerReviewsHeading">
+        <div class="customer-reviews-intro text-center">
+            <h2 id="customerReviewsHeading" class="fw-semibold mb-3">Customer Reviews</h2>
+
+            <div class="customer-reviews-stars mb-3" aria-label="@(Model.Reviews.Any() ? $"{Model.AverageRating:0.0} out of 5 stars" : "No ratings yet")">
+                @for (var s = 1; s <= 5; s++)
+                {
+                    <i class="bi @(Model.Reviews.Any() && s <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                }
+            </div>
+
+            @if (!Model.Reviews.Any())
+            {
+                <p class="fw-medium mb-2">Be the first to review this product</p>
+                <p class="text-muted mb-4">Real reviews help everyone shop with confidence.</p>
+            }
+            else
+            {
+                <p class="fw-medium mb-2">@Model.AverageRating.ToString("0.0") out of 5</p>
+                <p class="text-muted mb-4">
+                    Based on @Model.Reviews.Count review@(Model.Reviews.Count == 1 ? "" : "s")
+                </p>
+            }
+
+            <button type="button" class="btn btn-dark review-write-button"
+                    data-bs-toggle="modal" data-bs-target="#writeReviewModal">
+                Write a review
+            </button>
+        </div>
+
+        @if (Model.Reviews.Any())
+        {
+            <div class="review-filters mx-auto mt-5" role="toolbar" aria-label="Filter reviews">
+                <button type="button" class="review-filter-chip active" data-review-filter="all">
+                    All <span class="review-filter-count">@Model.Reviews.Count</span>
+                </button>
+                @for (var star = 5; star >= 1; star--)
+                {
+                    <button type="button" class="review-filter-chip"
+                            data-review-filter="rating"
+                            data-rating="@star"
+                            @(ratingCounts[star] == 0 ? "disabled" : null)>
+                        @star <i class="bi bi-star-fill"></i>
+                        <span class="review-filter-count">@ratingCounts[star]</span>
+                    </button>
+                }
+                <button type="button" class="review-filter-chip"
+                        data-review-filter="media"
+                        @(mediaReviewCount == 0 ? "disabled" : null)>
+                    <i class="bi bi-images"></i> With photos/videos
+                    <span class="review-filter-count">@mediaReviewCount</span>
+                </button>
+            </div>
+
+            <p class="review-filter-status text-muted small text-center mt-3 mb-0" id="reviewFilterStatus"></p>
+
+            <div class="review-list mx-auto mt-3" id="reviewList">
+                @foreach (var review in Model.Reviews)
+                {
+                    var hasMedia = review.Media.Any();
+                    <button type="button" class="review-list-item w-100 text-start"
+                            data-bs-toggle="modal" data-bs-target="#reviewDetailsModal-@review.Id"
+                            data-rating="@review.Rating"
+                            data-has-media="@(hasMedia ? "true" : "false")"
+                            aria-label="Read @review.DisplayName's review">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="product-rating-stars small mb-2">
+                                    @for (var s = 1; s <= 5; s++)
+                                    {
+                                        <i class="bi @(s <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                    @if (hasMedia)
+                                    {
+                                        <span class="review-media-badge ms-2" title="Includes photos or videos">
+                                            <i class="bi bi-images"></i>
+                                        </span>
+                                    }
+                                </div>
+                                <h3 class="h6 fw-semibold mb-1">@review.Title</h3>
+                                <p class="text-muted small mb-0">by @review.DisplayName</p>
+                            </div>
+                            <span class="text-muted small text-nowrap">
+                                @review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(review.Comment))
+                        {
+                            <p class="review-list-comment mt-3 mb-0">@review.Comment</p>
+                        }
+                    </button>
+                }
+            </div>
+
+            <p class="review-empty-filter text-center text-muted mt-4 d-none" id="reviewEmptyFilter">
+                No reviews match this filter.
+            </p>
+        }
+    </section>
+
+    <div class="modal fade" id="writeReviewModal" tabindex="-1"
+         aria-labelledby="writeReviewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title h5 mb-1" id="writeReviewModalLabel">Write a review</h2>
+                        <p class="text-muted small mb-0">@product.Name</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form asp-action="AddReview" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ReviewForm.ProductId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="ReviewForm.ReviewerName" class="form-label"></label>
+                            <input asp-for="ReviewForm.ReviewerName" class="form-control"
+                                   placeholder="Your name or Anonymous" />
+                            <span asp-validation-for="ReviewForm.ReviewerName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ReviewForm.Title" class="form-label"></label>
+                            <input asp-for="ReviewForm.Title" class="form-control" placeholder="Review title" />
+                            <span asp-validation-for="ReviewForm.Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ReviewForm.Comment" class="form-label"></label>
+                            <textarea asp-for="ReviewForm.Comment" class="form-control" rows="4"
+                                      placeholder="Write your review here..."></textarea>
+                            <span asp-validation-for="ReviewForm.Comment" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Rating</label>
+                            <div class="review-star-picker" role="radiogroup" aria-label="Rating">
+                                @for (var s = 5; s >= 1; s--)
+                                {
+                                    <input type="radio" asp-for="ReviewForm.Rating" value="@s" id="rating-@s" />
+                                    <label for="rating-@s" title="@s star@(s == 1 ? "" : "s")">
+                                        <i class="bi bi-star-fill"></i>
+                                    </label>
+                                }
+                            </div>
+                            <span asp-validation-for="ReviewForm.Rating" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ReviewForm_MediaFiles" class="form-label">Upload images (optional)</label>
+                            <input type="file" id="ReviewForm_MediaFiles" name="ReviewForm.MediaFiles" class="form-control"
+                                   accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,image/*" multiple />
+                            @Html.ValidationMessage("ReviewForm.MediaFiles", new { @class = "text-danger small d-block" })
+                            <div class="form-text">JPG, PNG, GIF, WEBP — max 5 MB each, up to 6 images.</div>
+                            <div id="reviewMediaPreviews" class="row g-2 mt-1"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ReviewForm.Email" class="form-label"></label>
+                            <input asp-for="ReviewForm.Email" class="form-control" type="email"
+                                   placeholder="you@example.com" />
+                            <span asp-validation-for="ReviewForm.Email" class="text-danger small"></span>
+                            <div class="form-text text-muted">
+                                <i class="bi bi-shield-lock me-1"></i>Your email will remain private.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100">
+                            Submit Review
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @foreach (var review in Model.Reviews)
+    {
+        <div class="modal fade" id="reviewDetailsModal-@review.Id" tabindex="-1"
+             aria-labelledby="reviewDetailsModalLabel-@review.Id" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <div class="modal-content border-0">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title h5 mb-1" id="reviewDetailsModalLabel-@review.Id">@review.Title</h2>
+                            <p class="text-muted small mb-0">
+                                @review.DisplayName · @review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="product-rating-stars mb-3">
+                            @for (var s = 1; s <= 5; s++)
+                            {
+                                <i class="bi @(s <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(review.Comment))
+                        {
+                            <p class="mb-4">@review.Comment</p>
+                        }
+
+                        @if (review.Media.Any())
+                        {
+                            <div class="row g-3">
+                                @foreach (var media in review.Media.OrderBy(m => m.SortOrder))
+                                {
+                                    <div class="col-6 col-md-4">
+                                        @if (media.MediaType == ProductMediaType.Video)
+                                        {
+                                            <video src="@media.MediaUrl" controls preload="metadata"
+                                                   class="w-100 rounded review-detail-media"></video>
+                                        }
+                                        else
+                                        {
+                                            <a href="@media.MediaUrl" target="_blank" rel="noopener">
+                                                <img src="@media.MediaUrl" alt="Review image"
+                                                     class="w-100 rounded review-detail-media" />
+                                            </a>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
+<style>
+    .customer-reviews-section {
+        background: #fff;
+        padding: 4.5rem 1.5rem;
+    }
+
+    .customer-reviews-intro {
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    .customer-reviews-intro h2 {
+        font-size: clamp(1.65rem, 3vw, 2rem);
+    }
+
+    .customer-reviews-stars {
+        color: #f2d98b;
+        font-size: 1.65rem;
+        letter-spacing: .18rem;
+    }
+
+    .review-write-button {
+        min-width: 145px;
+        padding: .7rem 1.25rem;
+        border-radius: .25rem;
+    }
+
+    .review-filters {
+        max-width: 820px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .5rem;
+    }
+
+    .review-filter-chip {
+        border: 1px solid #d9d9d9;
+        background: #fff;
+        color: #333;
+        border-radius: 999px;
+        padding: .4rem .85rem;
+        font-size: .875rem;
+        line-height: 1.2;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .review-filter-chip:hover:not(:disabled),
+    .review-filter-chip:focus-visible:not(:disabled) {
+        border-color: #222;
+        outline: none;
+    }
+
+    .review-filter-chip.active {
+        background: #111;
+        border-color: #111;
+        color: #fff;
+    }
+
+    .review-filter-chip:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    .review-filter-chip .bi-star-fill {
+        color: #f5a623;
+        font-size: .8rem;
+    }
+
+    .review-filter-chip.active .bi-star-fill {
+        color: #f2d98b;
+    }
+
+    .review-filter-count {
+        opacity: .7;
+        font-size: .8rem;
+    }
+
+    .review-media-badge {
+        color: #6c757d;
+        font-size: .85rem;
+        vertical-align: middle;
+    }
+
+    .review-list {
+        max-width: 820px;
+    }
+
+    .review-list-item {
+        display: block;
+        padding: 1.25rem 0;
+        border: 0;
+        border-top: 1px solid #e6e6e6;
+        background: transparent;
+        color: inherit;
+        transition: background-color .2s ease;
+    }
+
+    .review-list-item.d-none {
+        display: none !important;
+    }
+
+    .review-list-item:last-child {
+        border-bottom: 1px solid #e6e6e6;
+    }
+
+    .review-list-item:hover,
+    .review-list-item:focus-visible {
+        background: #fafafa;
+        outline: none;
+    }
+
+    .review-list-comment {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        color: #4f4f4f;
+    }
+
+    .review-detail-media {
+        height: 220px;
+        object-fit: cover;
+        background: #f8f9fa;
+    }
+
+    .review-star-picker {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        gap: 4px;
+    }
+    .review-star-picker input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .review-star-picker label {
+        cursor: pointer;
+        color: #d0d0d0;
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+    .review-star-picker label:hover,
+    .review-star-picker label:hover ~ label,
+    .review-star-picker input:checked ~ label {
+        color: #f5a623;
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const input = document.getElementById('ReviewForm_MediaFiles');
+            const preview = document.getElementById('reviewMediaPreviews');
+            if (input && preview) {
+                input.addEventListener('change', function () {
+                    preview.innerHTML = '';
+                    Array.from(input.files || []).forEach(file => {
+                        const col = document.createElement('div');
+                        col.className = 'col-4 col-md-3';
+                        const url = URL.createObjectURL(file);
+                        col.innerHTML = `<img src="${url}" class="w-100 rounded border" style="height:80px;object-fit:cover;" alt="" />`;
+                        preview.appendChild(col);
+                    });
+                });
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <text>
+                const reviewModal = document.getElementById('writeReviewModal');
+                if (reviewModal) {
+                    bootstrap.Modal.getOrCreateInstance(reviewModal).show();
+                }
+                </text>
+            }
+
+            const filterBar = document.querySelector('.review-filters');
+            const reviewItems = Array.from(document.querySelectorAll('#reviewList .review-list-item'));
+            const emptyState = document.getElementById('reviewEmptyFilter');
+            const statusEl = document.getElementById('reviewFilterStatus');
+            if (!filterBar || reviewItems.length === 0) return;
+
+            function applyReviewFilter(chip) {
+                const type = chip.getAttribute('data-review-filter');
+                const rating = chip.getAttribute('data-rating');
+                let visible = 0;
+
+                reviewItems.forEach(item => {
+                    const itemRating = item.getAttribute('data-rating');
+                    const hasMedia = item.getAttribute('data-has-media') === 'true';
+                    let show = true;
+
+                    if (type === 'rating') {
+                        show = itemRating === rating;
+                    } else if (type === 'media') {
+                        show = hasMedia;
+                    }
+
+                    item.classList.toggle('d-none', !show);
+                    if (show) visible += 1;
+                });
+
+                filterBar.querySelectorAll('.review-filter-chip').forEach(btn => {
+                    btn.classList.toggle('active', btn === chip);
+                });
+
+                if (emptyState) {
+                    emptyState.classList.toggle('d-none', visible > 0);
+                }
+
+                if (statusEl) {
+                    if (type === 'all') {
+                        statusEl.textContent = `Showing all ${visible} reviews`;
+                    } else if (type === 'media') {
+                        statusEl.textContent = `Showing ${visible} review${visible === 1 ? '' : 's'} with photos/videos`;
+                    } else {
+                        statusEl.textContent = `Showing ${visible} ${rating}-star review${visible === 1 ? '' : 's'}`;
+                    }
+                }
+            }
+
+            filterBar.addEventListener('click', function (e) {
+                const chip = e.target.closest('.review-filter-chip');
+                if (!chip || chip.disabled) return;
+                applyReviewFilter(chip);
+            });
+
+            const defaultChip = filterBar.querySelector('.review-filter-chip[data-review-filter="all"]');
+            if (defaultChip) applyReviewFilter(defaultChip);
+        })();
+    </script>
+}
